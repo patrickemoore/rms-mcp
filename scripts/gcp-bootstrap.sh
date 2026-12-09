@@ -25,12 +25,12 @@ fi
 gcloud billing projects link "$project" --billing-account="$billing"
 
 # Workspace organisations often refuse allUsers and Google's budget agent; allow them on this
-# project only (see docs/deploy.md). Skipped when the project has no organisation.
-if [ "$(gcloud projects describe "$project" --format='value(parent.type)')" = organization ]; then
+# project only (see docs/deploy.md). Skipped when the project has no organisation or folder.
+if [ -n "$(gcloud projects describe "$project" --format='value(parent.type)')" ]; then
   gcloud services enable orgpolicy.googleapis.com --project "$project"
   printf 'name: projects/%s/policies/iam.allowedPolicyMemberDomains\nspec:\n  rules:\n  - allowAll: true\n' \
     "$project" >/tmp/rms-mcp-policy.yaml
-  gcloud org-policies set-policy /tmp/rms-mcp-policy.yaml || echo "Could not override the domain policy; see docs/deploy.md." >&2
+  gcloud org-policies set-policy /tmp/rms-mcp-policy.yaml --billing-project "$project" || echo "Could not override the domain policy; see docs/deploy.md." >&2
 fi
 
 bucket="$project-tfstate"
