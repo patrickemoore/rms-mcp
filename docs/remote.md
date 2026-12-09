@@ -65,7 +65,7 @@ purpose, so the server scales to zero and needs no database.
 Each sign-in and each tool call writes one JSON line to stdout:
 
 ```json
-{"audit": "tool_call", "time": "2026-12-09T13:00:00Z", "user": "ann@example.com", "client": "...", "tool": "search_reservations", "arguments": {"arrive_from": "2026-12-01"}, "outcome": "ok"}
+{"audit": "tool_call", "time": "2026-12-09T13:00:00Z", "user": "ann@example.com", "client": "...", "tool": "search_reservations", "arguments": {"dates": "arrive", "from_date": "2026-12-01", "to_date": "2026-12-07"}, "outcome": "ok"}
 {"audit": "sign_in", "time": "2026-12-09T12:59:58Z", "user": "eve@elsewhere.test", "outcome": "denied"}
 ```
 
