@@ -23,6 +23,13 @@ if ! gcloud projects describe "$project" >/dev/null 2>&1; then
   gcloud projects create "$project" --name="rms-mcp"
 fi
 gcloud billing projects link "$project" --billing-account="$billing"
+# A budget must use the billing account's currency. Cap at roughly USD 1 unless BUDGET_AMOUNT is set.
+currency="$(gcloud billing accounts describe "$billing" --format='value(currencyCode)')"
+case "$currency" in
+  USD) amount="${BUDGET_AMOUNT:-1}" ;;
+  CHF | EUR | GBP) amount="${BUDGET_AMOUNT:-0.8}" ;;
+  *) amount="${BUDGET_AMOUNT:?Set BUDGET_AMOUNT to about USD 1 in $currency}" ;;
+esac
 
 # Workspace organisations often refuse allUsers and Google's budget agent; allow them on this
 # project only (see docs/deploy.md). Skipped when the project has no organisation or folder.
@@ -55,10 +62,16 @@ gcloud services enable serviceusage.googleapis.com cloudresourcemanager.googleap
   cloudbilling.googleapis.com billingbudgets.googleapis.com --project "$project"
 
 cd infra
+if [ ! -f terraform.tfvars ]; then
+  # Later runs of plain `tofu apply` (step 6 in docs/deploy.md) start from these values.
+  printf 'project_id      = "%s"\nbilling_account = "%s"\nregion          = "%s"\nbudget_currency = "%s"\nbudget_amount   = %s\n' \
+    "$project" "$billing" "$region" "$currency" "$amount" >terraform.tfvars
+fi
 tofu init -input=false -reconfigure
 for attempt in 1 2 3 4 5; do
   if tofu apply -input=false -auto-approve \
-    -var "project_id=$project" -var "billing_account=$billing" -var "region=$region"; then
+    -var "project_id=$project" -var "billing_account=$billing" -var "region=$region" \
+    -var "budget_currency=$currency" -var "budget_amount=$amount"; then
     break
   fi
   [ "$attempt" -lt 5 ] || exit 1
