@@ -2,7 +2,7 @@
 # One-time setup of a new Google Cloud project for infra/, meant to be pasted into Cloud Shell.
 # Creates the project, links billing, keeps OpenTofu state in a bucket, and applies infra/ with
 # deploy_service = false: secrets (empty), registry and the billing kill switch. No credentials.
-# Usage: scripts/gcp-bootstrap.sh [PROJECT_ID] [BILLING_ACCOUNT]
+# Usage: scripts/gcp-bootstrap.sh [PROJECT_ID] [BILLING_ACCOUNT]. Safe to run again with the same id.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,12 +25,12 @@ fi
 gcloud billing projects link "$project" --billing-account="$billing"
 
 # Workspace organisations often refuse allUsers and Google's budget agent; allow them on this
-# project only (see docs/deploy.md). Skipped when the project has no organisation.
-if [ "$(gcloud projects describe "$project" --format='value(parent.type)')" = organization ]; then
+# project only (see docs/deploy.md). Skipped when the project has no organisation or folder.
+if [ -n "$(gcloud projects describe "$project" --format='value(parent.type)')" ]; then
   gcloud services enable orgpolicy.googleapis.com --project "$project"
   printf 'name: projects/%s/policies/iam.allowedPolicyMemberDomains\nspec:\n  rules:\n  - allowAll: true\n' \
     "$project" >/tmp/rms-mcp-policy.yaml
-  gcloud org-policies set-policy /tmp/rms-mcp-policy.yaml || echo "Could not override the domain policy; see docs/deploy.md." >&2
+  gcloud org-policies set-policy /tmp/rms-mcp-policy.yaml --billing-project "$project" || echo "Could not override the domain policy; see docs/deploy.md." >&2
 fi
 
 bucket="$project-tfstate"
@@ -49,8 +49,21 @@ if ! command -v tofu >/dev/null; then
   export PATH="$HOME/.local/bin:$PATH"
 fi
 
+# Enable the APIs with gcloud first: OpenTofu bills its calls to the new project, which needs
+# Service Usage and Resource Manager on, and a new owner grant can take minutes to propagate.
+gcloud services enable serviceusage.googleapis.com cloudresourcemanager.googleapis.com \
+  cloudbilling.googleapis.com billingbudgets.googleapis.com --project "$project"
+
 cd infra
-tofu init -input=false
-tofu apply -input=false -auto-approve -var "project_id=$project" -var "billing_account=$billing" -var "region=$region"
+tofu init -input=false -reconfigure
+for attempt in 1 2 3 4 5; do
+  if tofu apply -input=false -auto-approve \
+    -var "project_id=$project" -var "billing_account=$billing" -var "region=$region"; then
+    break
+  fi
+  [ "$attempt" -lt 5 ] || exit 1
+  echo "Apply failed (attempt $attempt); new projects need a few minutes for permissions. Retrying in 60s." >&2
+  sleep 60
+done
 echo
 echo "Done. Project: $project. Next: scripts/put-secrets.sh $project, then see docs/deploy.md step 6."
