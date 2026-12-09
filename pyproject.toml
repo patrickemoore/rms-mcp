@@ -57,12 +57,13 @@ ignore = ["D203", "D213", "COM812", "ISC001", "CPY001"]
 "docs/**" = ["INP001"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["rms_mcp", "tests"]
+known-first-party = ["rms_mcp", "tests", "infra"]
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "tests", "scripts"]
+files = ["src", "tests", "scripts", "infra"]
+exclude = ["infra/killswitch/main\\.py"]
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers"
@@ -78,12 +79,18 @@ fail_under = 90
 show_missing = true
 
 [tool.vulture]
-paths = ["src", "tests", "scripts"]
-ignore_names = ["anyio_backend", "pytestmark"]
+paths = ["src", "tests", "scripts", "infra"]
+ignore_names = [
+    "anyio_backend",
+    "pytestmark",
+    # Cloud Function entry point
+    "stop_billing",
+]
 min_confidence = 60
 
 [tool.deptry]
-known_first_party = ["rms_mcp", "tests"]
+known_first_party = ["rms_mcp", "tests", "infra"]
+extend_exclude = ["infra/killswitch/main.py"]
 
 [tool.deptry.per_rule_ignores]
 DEP004 = ["pytest"]

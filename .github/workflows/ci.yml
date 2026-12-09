@@ -79,11 +79,28 @@ jobs:
       - name: Smoke test
         run: bash scripts/smoke_container.sh rms-mcp:ci
 
+  infra:
+    name: Infrastructure
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+      - run: tofu fmt -check -recursive
+      - run: tofu init -backend=false -input=false
+      - run: tofu validate
+      - run: tofu test
+      - run: tflint --init && tflint
+      - run: bash -n ../scripts/put-secrets.sh
+
   # Branch protection and every release job depend on this one job. Add new checks to `needs`.
   checks:
     name: All checks
     if: always()
-    needs: [quality, test, bundle, container]
+    needs: [quality, test, bundle, container, infra]
     runs-on: ubuntu-latest
     steps:
       - name: Every check passed
