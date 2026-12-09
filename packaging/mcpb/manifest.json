@@ -5,22 +5,98 @@
   "version": "0.1.0",
   "description": "Read-only access to RMS Cloud property data: reservations, arrivals, departures, rooms and balances.",
   "long_description": "Runs on your computer with your organisation's RMS API credentials. Only reads data, so it cannot change anything in RMS. Guest personal details are filtered out before they reach Claude.",
-  "author": { "name": "Patrick Moore", "url": "https://github.com/patrickemoore" },
-  "repository": { "type": "git", "url": "https://github.com/patrickemoore/rms-mcp" },
+  "author": {
+    "name": "Patrick Moore",
+    "url": "https://github.com/patrickemoore"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/patrickemoore/rms-mcp"
+  },
   "homepage": "https://github.com/patrickemoore/rms-mcp",
   "support": "https://github.com/patrickemoore/rms-mcp/issues",
   "license": "Apache-2.0",
-  "keywords": ["rms", "hotel", "reservations", "property-management"],
+  "keywords": [
+    "rms",
+    "hotel",
+    "reservations",
+    "property-management"
+  ],
   "server": {
     "type": "uv",
     "entry_point": "src/rms_mcp/__main__.py",
     "mcp_config": {
       "command": "uv",
-      "args": ["run", "--directory", "${__dirname}", "--frozen", "--no-dev", "python", "-m", "rms_mcp"]
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--frozen",
+        "--no-dev",
+        "python",
+        "-m",
+        "rms_mcp"
+      ],
+      "env": {
+        "RMS_CLIENT_ID": "${user_config.client_id}",
+        "RMS_CLIENT_PASSWORD": "${user_config.client_password}",
+        "RMS_AGENT_ID": "${user_config.agent_id}",
+        "RMS_AGENT_PASSWORD": "${user_config.agent_password}",
+        "RMS_REGION": "${user_config.region}",
+        "RMS_SHOW_GUEST_NAME": "${user_config.show_guest_name}"
+      }
+    }
+  },
+  "user_config": {
+    "client_id": {
+      "type": "string",
+      "title": "RMS client ID",
+      "description": "Your property's RMS client (customer) number, issued with the REST API credentials.",
+      "required": true
+    },
+    "client_password": {
+      "type": "string",
+      "title": "RMS client password",
+      "description": "The API password for your client ID.",
+      "sensitive": true,
+      "required": true
+    },
+    "agent_id": {
+      "type": "string",
+      "title": "RMS agent ID",
+      "description": "The REST API agent ID issued by RMS for this integration.",
+      "required": true
+    },
+    "agent_password": {
+      "type": "string",
+      "title": "RMS agent password",
+      "description": "The password for the agent ID.",
+      "sensitive": true,
+      "required": true
+    },
+    "region": {
+      "type": "string",
+      "title": "RMS region",
+      "description": "Where your RMS account is hosted: au, us, eu or cn.",
+      "default": "au",
+      "required": false
+    },
+    "show_guest_name": {
+      "type": "boolean",
+      "title": "Show guest names",
+      "description": "Include guest given and family names in reservations. All other guest details are always removed.",
+      "default": false,
+      "required": false
     }
   },
   "compatibility": {
-    "platforms": ["darwin", "linux", "win32"],
-    "runtimes": { "python": ">=3.12" }
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.12"
+    }
   }
 }
