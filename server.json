@@ -13,7 +13,43 @@
       "registryType": "pypi",
       "identifier": "rms-mcp",
       "version": "0.1.0",
-      "transport": { "type": "stdio" }
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "RMS_CLIENT_ID",
+          "description": "RMS client (customer) number issued with the REST API credentials",
+          "isRequired": true
+        },
+        {
+          "name": "RMS_CLIENT_PASSWORD",
+          "description": "API password for the client ID",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "RMS_AGENT_ID",
+          "description": "REST API agent ID issued by RMS",
+          "isRequired": true
+        },
+        {
+          "name": "RMS_AGENT_PASSWORD",
+          "description": "Password for the agent ID",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "RMS_REGION",
+          "description": "au (default), us, eu or cn",
+          "isRequired": false
+        },
+        {
+          "name": "RMS_SHOW_GUEST_NAME",
+          "description": "Set to true to include guest names; all other guest details are always removed",
+          "isRequired": false
+        }
+      ]
     }
   ]
 }
