@@ -38,3 +38,8 @@ to GHCR and publishes `server.json` to the MCP Registry.
 
 Add the job to `ci.yml` and to the `needs` list of `All checks`. Release jobs need `checks`, so a
 new check gates publishing automatically.
+
+## Architecture diagram
+
+`docs/architecture.svg` is drawn by `docs/architecture.py` on a fixed grid, with the icons in
+`docs/icons/` inlined. Edit the script and run `uv run python docs/architecture.py` to redraw it.
