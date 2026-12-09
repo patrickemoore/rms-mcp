@@ -3,7 +3,7 @@
 RMS records carry guest contact details, card tokens, notes and free-text custom fields. Each
 tool maps records through one of the views below, so new or unknown RMS fields never pass
 through. Guest names are the only optional personal field, and only the operator can turn them
-on (``RMS_GUEST_NAMES``); no tool argument can.
+on (``RMS_SHOW_GUEST_NAME``); no tool argument can.
 """
 
 from collections.abc import Iterable, Mapping
