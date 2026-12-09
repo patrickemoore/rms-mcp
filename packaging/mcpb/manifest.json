@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.4",
+  "name": "rms-mcp",
+  "display_name": "RMS Cloud",
+  "version": "0.1.0",
+  "description": "Read-only access to RMS Cloud property data: reservations, arrivals, departures, rooms and balances.",
+  "long_description": "Runs on your computer with your organisation's RMS API credentials. Only reads data, so it cannot change anything in RMS. Guest personal details are filtered out before they reach Claude.",
+  "author": { "name": "Patrick Moore", "url": "https://github.com/patrickemoore" },
+  "repository": { "type": "git", "url": "https://github.com/patrickemoore/rms-mcp" },
+  "homepage": "https://github.com/patrickemoore/rms-mcp",
+  "support": "https://github.com/patrickemoore/rms-mcp/issues",
+  "license": "Apache-2.0",
+  "keywords": ["rms", "hotel", "reservations", "property-management"],
+  "server": {
+    "type": "uv",
+    "entry_point": "src/rms_mcp/__main__.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "--frozen", "--no-dev", "python", "-m", "rms_mcp"]
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": { "python": ">=3.12" }
+  }
+}

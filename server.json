@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.patrickemoore/rms-mcp",
+  "title": "RMS Cloud",
+  "description": "Read-only access to RMS Cloud property data: reservations, rooms, balances.",
+  "repository": {
+    "url": "https://github.com/patrickemoore/rms-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "rms-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
