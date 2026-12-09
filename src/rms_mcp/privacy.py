@@ -31,6 +31,7 @@ CATEGORY = (
 )  # fmt: skip
 PAYMENT_MODE = ("id", "code", "description", "inactive")
 LOOKUP = ("id", "name", "code", "inactive", "groupingId")
+NO_DATE = ("1900-01-01", "0001-01-01")  # RMS placeholders for "never", e.g. a cancelledDate
 DATE_FIELDS = frozenset({"arrivalDate", "departureDate", "createdDate", "cancelledDate", "accountingDate"})
 
 
@@ -39,7 +40,7 @@ def pick(record: Record, fields: Iterable[str]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key in fields:
         value = record.get(key)
-        if value is None or value == "":
+        if value is None or value == "" or (key in DATE_FIELDS and str(value).startswith(NO_DATE)):
             continue
         out[key] = day(value) if key in DATE_FIELDS else value
     return out

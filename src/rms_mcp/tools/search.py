@@ -7,7 +7,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
 from rms_mcp.privacy import AREA, CATEGORY, PROPERTY, account_view, many, reservation_view
-from rms_mcp.tools.common import Ctx, get_all, get_json, rms
+from rms_mcp.tools.common import Ctx, get_json, per_property, rms
 from rms_mcp.tools.query import guest_names
 
 LISTS = {"property": ("properties", PROPERTY), "category": ("categories", CATEGORY), "area": ("areas", AREA)}
@@ -21,7 +21,11 @@ async def search(ctx: Ctx, query: Annotated[str, Field(min_length=1)]) -> dict[s
     needle = query.strip().casefold()
     results = [_hit(ctx, "reservation", int(needle), f"Reservation {needle}")] if needle.isdigit() else []
     for kind, (path, fields) in LISTS.items():
-        rows = await get_json(ctx, path, {"modelType": "basic"}) if kind == "property" else await get_all(ctx, path)
+        rows = (
+            await get_json(ctx, path, {"modelType": "basic"})
+            if kind == "property"
+            else await per_property(ctx, path, None)
+        )
         results += [_hit(ctx, kind, r["id"], str(r["name"])) for r in many(rows, fields)
                     if "id" in r and needle in str(r.get("name", "")).casefold()]  # fmt: skip
     return {"results": results}

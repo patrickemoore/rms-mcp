@@ -56,6 +56,15 @@ async def search_all(ctx: Ctx, path: str, body: dict[str, Any], params: Params |
         raise ToolError(str(exc)) from exc
 
 
+async def per_property(ctx: Ctx, path: str, property_id: int | None) -> list[dict[str, Any]]:
+    """List ``path`` (lite model) for one property, or for each property in turn (RMS needs ``propertyId``)."""
+    if property_id is not None:
+        ids = [property_id]
+    else:
+        ids = [p["id"] for p in await get_json(ctx, "properties", {"modelType": "basic"}) if "id" in p]
+    return [row for pid in ids for row in await get_all(ctx, path, {"modelType": "lite", "propertyId": pid})]
+
+
 def check_span(from_date: date, to_date: date) -> None:
     """Refuse a window that ends before it starts."""
     if to_date < from_date:
