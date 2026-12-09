@@ -64,7 +64,7 @@ ignore = ["D203", "D213", "COM812", "ISC001", "CPY001"]
 "docs/**" = ["INP001"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["rms_mcp", "tests", "infra"]
+known-first-party = ["rms_mcp", "tests", "infra", "live_checks"]
 
 [tool.mypy]
 strict = true
@@ -96,7 +96,7 @@ ignore_names = [
 min_confidence = 60
 
 [tool.deptry]
-known_first_party = ["rms_mcp", "tests", "infra"]
+known_first_party = ["rms_mcp", "tests", "infra", "live_checks"]
 extend_exclude = ["infra/killswitch/main.py"]
 
 [tool.deptry.per_rule_ignores]
