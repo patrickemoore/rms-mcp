@@ -1,12 +1,20 @@
 """The server's own OIDC client: authorization code flow with PKCE against the operator's provider."""
 
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 import httpx2
 
 from rms_mcp.remote.claims import Identity, SignInError, identity, payload
 from rms_mcp.remote.settings import RemoteSettings
+
+LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+
+
+def _secure(url: str) -> bool:
+    """HTTPS, or plain HTTP to this machine only (for local testing)."""
+    parts = urlsplit(url)
+    return parts.scheme == "https" or (parts.scheme == "http" and parts.hostname in LOOPBACK)
 
 
 class OIDCClient:
@@ -41,8 +49,8 @@ class OIDCClient:
         if self._metadata is None:
             self._metadata = await self._json("GET", f"{self._settings.issuer}/.well-known/openid-configuration")
         url = self._metadata.get(name)
-        if not isinstance(url, str) or not url.startswith("https://"):
-            msg = f"the provider's discovery document has no HTTPS {name}"
+        if not isinstance(url, str) or not _secure(url):
+            msg = f"the provider's discovery document has no HTTPS (or loopback) {name}"
             raise SignInError(msg)
         return url
 

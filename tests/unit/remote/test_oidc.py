@@ -31,8 +31,14 @@ async def test_discovery_is_fetched_once(idp: FakeIdP) -> None:
 
 async def test_plain_http_endpoint_is_refused(idp: FakeIdP) -> None:
     idp.discovery["authorization_endpoint"] = "http://idp.test/authorize"
-    with pytest.raises(SignInError, match="HTTPS authorization_endpoint"):
+    with pytest.raises(SignInError, match="HTTPS"):
         await client_for(idp.transport()).authorize_url(state="s", nonce="n", challenge="c")
+
+
+async def test_loopback_http_is_allowed_for_local_testing(idp: FakeIdP) -> None:
+    idp.discovery["authorization_endpoint"] = "http://127.0.0.1:9000/authorize"
+    url = await client_for(idp.transport()).authorize_url(state="s", nonce="n", challenge="c")
+    assert url.startswith("http://127.0.0.1:9000/authorize?")
 
 
 async def test_provider_error_is_reported() -> None:

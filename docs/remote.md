@@ -76,7 +76,7 @@ filter Logs Explorer on `jsonPayload.audit="tool_call"`.
 
 - **The ID token's signature is not checked.** It comes straight from the provider's HTTPS
   token endpoint, which OpenID Connect Core 1.0 section 3.1.3.7 allows in place of a signature
-  check. All other claim checks are made. The provider's endpoints must be HTTPS.
+  check. All other claim checks are made. The provider's endpoints must be HTTPS (plain HTTP is accepted only on 127.0.0.1 or localhost, for local testing).
 - **No early revocation.** Sealed tokens expire rather than being revoked. Remove the address and
   restart to cut one person off; change `SEAL_KEY` to end every session.
 - **Codes are not single-use.** rms-mcp's authorization code lasts 2 minutes and is useless
