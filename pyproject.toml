@@ -33,10 +33,13 @@ build-backend = "uv_build"
 dev = [
     "anyio>=4.16.0",
     "deptry>=0.25.1",
+    "httpx2>=2.18.1",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
+    "starlette>=1.10.0",
+    "uvicorn>=0.56.0",
     "vulture>=2.16",
 ]
 
@@ -90,4 +93,4 @@ min_confidence = 60
 known_first_party = ["rms_mcp", "tests"]
 
 [tool.deptry.per_rule_ignores]
-DEP004 = ["pytest"]
+DEP004 = ["pytest", "httpx2", "starlette", "uvicorn"]
