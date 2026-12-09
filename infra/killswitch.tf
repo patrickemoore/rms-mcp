@@ -34,6 +34,7 @@ resource "google_billing_budget" "cap" {
 resource "google_service_account" "killswitch" {
   account_id   = "billing-killswitch"
   display_name = "Detaches billing when the budget is spent"
+  depends_on   = [google_project_service.apis]
 }
 
 resource "google_project_iam_member" "killswitch" {

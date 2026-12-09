@@ -30,4 +30,5 @@ resource "google_artifact_registry_repository" "ghcr" {
 resource "google_service_account" "run" {
   account_id   = "rms-mcp-run"
   display_name = "rms-mcp Cloud Run"
+  depends_on   = [google_project_service.apis]
 }
