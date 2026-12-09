@@ -5,6 +5,10 @@ import sys
 from collections.abc import Sequence
 from importlib.metadata import version
 
+from mcp.server.mcpserver import MCPServer
+
+from rms_mcp.config import ConfigError, load_settings
+from rms_mcp.rms import RmsClient
 from rms_mcp.server import NAME, build_server
 
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
@@ -27,10 +31,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the server over stdio, or streamable HTTP with ``--http``."""
     args = parse_args(argv)
-    server = build_server()
+    try:
+        server = _server()
+    except (ConfigError, OSError) as exc:
+        sys.exit(f"{NAME}: {exc}")
     if args.http:
         if args.host not in LOOPBACK:
             print(EXPOSED_WARNING, file=sys.stderr)  # noqa: T201
         server.run("streamable-http", host=args.host, port=args.port)
     else:
         server.run()
+
+
+def _server() -> MCPServer[RmsClient]:
+    settings = load_settings()
+    return build_server(lambda: RmsClient(settings), settings.instructions_file)

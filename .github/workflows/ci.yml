@@ -62,7 +62,7 @@ jobs:
         run: |
           mkdir /tmp/ext && unzip -q dist/rms-mcp.mcpb -d /tmp/ext
           echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
-            | timeout 120 uv run --directory /tmp/ext --frozen --no-dev python -m rms_mcp \
+            | RMS_CLIENT_ID=1 RMS_CLIENT_PASSWORD=x RMS_AGENT_ID=1 RMS_AGENT_PASSWORD=x timeout 120 uv run --directory /tmp/ext --frozen --no-dev python -m rms_mcp \
             | grep -q '"rms-mcp"'
 
   container:
