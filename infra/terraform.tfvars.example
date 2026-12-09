@@ -1,0 +1,23 @@
+project_id      = "my-rms-mcp"
+billing_account = "000000-000000-000000"
+
+# RMS REST API identifiers. The passwords go in Secret Manager (scripts/put-secrets.sh).
+rms_client_id = "1234"
+rms_agent_id  = "5678"
+# rms_base_url = "https://restapiNN.rmscloud.com"
+
+# Sign-in: any OpenID Connect provider (Google, Microsoft Entra, Amazon Cognito, Okta...).
+oidc_issuer    = "https://accounts.google.com"
+oidc_client_id = "from your identity provider"
+allowed_emails = ["you@example.com"]
+
+# Optional: guest names in results, and notes on what your ids and codes mean.
+# show_guest_name       = true
+# operator_instructions = file("instructions.md")
+
+# Set to true after every secret has a value.
+deploy_service = false
+
+# The budget must use the billing account's currency, e.g. CHF 0.8 for roughly USD 1.
+# budget_amount   = 0.8
+# budget_currency = "CHF"

@@ -3,7 +3,7 @@
 from mcp_types import TextContent
 
 from rms_mcp.privacy import AREA, CATEGORY, LOOKUP, PAYMENT_MODE, PROPERTY, many
-from rms_mcp.tools.common import Ctx, PropertyId, get_all, get_json, reply
+from rms_mcp.tools.common import Ctx, PropertyId, get_all, get_json, per_property, reply
 
 
 async def list_properties(ctx: Ctx) -> TextContent:
@@ -13,14 +13,12 @@ async def list_properties(ctx: Ctx) -> TextContent:
 
 async def list_areas(ctx: Ctx, property_id: PropertyId = None) -> TextContent:
     """List areas (rooms, sites, units) with their category, clean status and capacity."""
-    rows = await get_all(ctx, "areas", {"modelType": "lite", "propertyId": property_id})
-    return reply(many(rows, AREA))
+    return reply(many(await per_property(ctx, "areas", property_id), AREA))
 
 
 async def list_categories(ctx: Ctx, property_id: PropertyId = None) -> TextContent:
     """List categories (room, site or unit types) with how many areas each has."""
-    rows = await get_all(ctx, "categories", {"modelType": "lite", "propertyId": property_id})
-    return reply(many(rows, CATEGORY))
+    return reply(many(await per_property(ctx, "categories", property_id), CATEGORY))
 
 
 async def list_payment_modes(ctx: Ctx) -> TextContent:
