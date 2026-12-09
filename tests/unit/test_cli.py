@@ -22,7 +22,7 @@ def test_prints_version(capsys: pytest.CaptureFixture[str]) -> None:
 @pytest.mark.parametrize(("argv", "expected"), [([], ()), (["--http", "--port", "9"], ("streamable-http",))])
 def test_runs_chosen_transport(monkeypatch: pytest.MonkeyPatch, argv: list[str], expected: tuple[str]) -> None:
     server = MagicMock()
-    monkeypatch.setattr(cli, "_server", lambda: server)
+    monkeypatch.setattr(cli, "_server", lambda **_: server)
     cli.main(argv)
     assert server.run.call_args.args == expected
 
@@ -52,3 +52,36 @@ def test_builds_server_with_operator_notes(monkeypatch: pytest.MonkeyPatch, tmp_
     monkeypatch.setenv("RMS_INSTRUCTIONS_FILE", str(tmp_path / "missing.md"))
     with pytest.raises(SystemExit, match=r"missing\.md"):
         cli.main([])
+
+
+def test_remote_runs_stateless_http(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = MagicMock()
+    monkeypatch.setattr(cli, "_server", lambda *, remote: server if remote else None)
+    cli.main(["--remote", "--host", "0.0.0.0"])  # noqa: S104
+    assert server.run.call_args.args == ("streamable-http",)
+    assert server.run.call_args.kwargs["stateless_http"] is True
+
+
+def test_remote_wraps_the_rms_server_in_sign_in(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name, value in (ENV | REMOTE_ENV).items():
+        monkeypatch.setenv(name, value)
+    app = cli._server(remote=True).streamable_http_app(stateless_http=True)
+    assert "/oauth/callback" in {getattr(route, "path", "") for route in app.routes}
+
+
+def test_remote_config_error_exits_with_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name, value in ENV.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.delenv("PUBLIC_URL", raising=False)
+    with pytest.raises(SystemExit, match="remote mode needs PUBLIC_URL"):
+        cli.main(["--remote"])
+
+
+REMOTE_ENV = {
+    "PUBLIC_URL": "https://mcp.test",
+    "OIDC_ISSUER": "https://idp.test",
+    "OIDC_CLIENT_ID": "id",
+    "OIDC_CLIENT_SECRET": "secret",
+    "SEAL_KEY": "a" * 43 + "=",
+    "ALLOWED_EMAILS": "ann@example.com",
+}
