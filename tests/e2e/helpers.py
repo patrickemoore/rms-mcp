@@ -10,7 +10,7 @@ import urllib.request
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 from mcp import StdioServerParameters
 
@@ -19,34 +19,44 @@ from tests.fake_rms import AGENT_ID, AGENT_PASSWORD, CLIENT_ID, CLIENT_PASSWORD
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _free_port() -> int:
+def free_port() -> int:
+    """A local port nothing is listening on."""
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         return int(sock.getsockname()[1])
 
 
-def _wait_for(port: int) -> None:
-    deadline = time.monotonic() + 15
-    while time.monotonic() < deadline:
+def _wait_for(port: int, proc: subprocess.Popen[bytes]) -> None:
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline and proc.poll() is None:
         with socket.socket() as sock:
             if sock.connect_ex(("127.0.0.1", port)) == 0:
                 return
         time.sleep(0.1)
-    msg = f"fake RMS did not start on port {port}"
+    msg = f"process on port {port} did not start"
     raise TimeoutError(msg)
+
+
+@contextmanager
+def serve(
+    args: list[str], port: int, env: dict[str, str] | None = None, stdout: IO[bytes] | None = None
+) -> Iterator[str]:
+    """Run ``python -m <args>`` until it listens on ``port``; yield its origin; stop it afterwards."""
+    proc = subprocess.Popen([sys.executable, "-m", *args], cwd=ROOT, env=env, stdout=stdout)  # noqa: S603
+    try:
+        _wait_for(port, proc)
+        yield f"http://127.0.0.1:{port}"
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
 
 
 @contextmanager
 def fake_rms() -> Iterator[str]:
     """Yield the origin of a fake RMS running on a free local port."""
-    port = _free_port()
-    proc = subprocess.Popen([sys.executable, "-m", "tests.fake_rms", str(port)], cwd=ROOT)  # noqa: S603
-    try:
-        _wait_for(port)
-        yield f"http://127.0.0.1:{port}"
-    finally:
-        proc.terminate()
-        proc.wait(timeout=10)
+    port = free_port()
+    with serve(["tests.fake_rms", str(port)], port) as origin:
+        yield origin
 
 
 def fake_state(origin: str) -> dict[str, Any]:
