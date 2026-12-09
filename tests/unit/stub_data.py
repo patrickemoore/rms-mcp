@@ -20,7 +20,7 @@ def reservation(rid: int, arrive: str, depart: str, status: str = "Confirmed", *
 
 
 RESERVATIONS = [
-    reservation(1, "2026-03-01", "2026-03-04"),
+    reservation(1, "2026-03-01", "2026-03-04", cancelledDate="1900-01-01T00:00:00"),
     reservation(2, "2026-03-03", "2026-03-05", "Arrived", categoryName="Suite", propertyId=2),
     reservation(3, "2026-03-03", "2026-03-06", "Cancelled"),
     reservation(4, "2026-02-20", "2026-03-10", "Arrived", longTerm=True),
