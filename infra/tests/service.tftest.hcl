@@ -81,6 +81,7 @@ run "operator_instructions" {
 run "nobody_allowed_is_refused" {
   command = plan
   variables {
+    deploy_service = true
     allowed_emails = []
   }
   expect_failures = [var.allowed_domains]
@@ -97,7 +98,32 @@ run "session_days_bounded" {
 run "ids_must_be_numbers" {
   command = plan
   variables {
-    rms_agent_id = "agent-7"
+    deploy_service = true
+    rms_agent_id   = "agent-7"
   }
   expect_failures = [var.rms_agent_id]
+}
+
+run "infra_first_needs_only_project_and_billing" {
+  command = plan
+  variables {
+    rms_client_id  = ""
+    rms_agent_id   = ""
+    oidc_issuer    = ""
+    oidc_client_id = ""
+    allowed_emails = []
+  }
+  assert {
+    condition     = length(google_cloud_run_v2_service.this) == 0
+    error_message = "Without settings only the secrets, registry and kill switch are created."
+  }
+}
+
+run "service_needs_settings" {
+  command = plan
+  variables {
+    deploy_service = true
+    oidc_client_id = ""
+  }
+  expect_failures = [var.oidc_client_id]
 }

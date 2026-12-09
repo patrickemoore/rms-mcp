@@ -94,7 +94,7 @@ jobs:
       - run: tofu validate
       - run: tofu test
       - run: tflint --init && tflint
-      - run: bash -n ../scripts/put-secrets.sh
+      - run: shellcheck ../scripts/put-secrets.sh ../scripts/gcp-bootstrap.sh
 
   # Branch protection and every release job depend on this one job. Add new checks to `needs`.
   checks:

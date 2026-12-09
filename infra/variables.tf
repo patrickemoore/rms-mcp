@@ -41,18 +41,20 @@ variable "image" {
 variable "rms_client_id" {
   description = "RMS REST API client id. The client password goes in Secret Manager, not here."
   type        = string
+  default     = ""
   validation {
-    condition     = can(regex("^[1-9][0-9]*$", var.rms_client_id))
-    error_message = "rms_client_id must be a positive whole number."
+    condition     = !var.deploy_service || can(regex("^[1-9][0-9]*$", var.rms_client_id))
+    error_message = "rms_client_id must be a positive whole number once deploy_service is true."
   }
 }
 
 variable "rms_agent_id" {
   description = "RMS REST API agent id. The agent password goes in Secret Manager, not here."
   type        = string
+  default     = ""
   validation {
-    condition     = can(regex("^[1-9][0-9]*$", var.rms_agent_id))
-    error_message = "rms_agent_id must be a positive whole number."
+    condition     = !var.deploy_service || can(regex("^[1-9][0-9]*$", var.rms_agent_id))
+    error_message = "rms_agent_id must be a positive whole number once deploy_service is true."
   }
 }
 
@@ -103,11 +105,21 @@ variable "operator_instructions" {
 variable "oidc_issuer" {
   description = "OpenID Connect issuer users sign in with, e.g. https://accounts.google.com."
   type        = string
+  default     = ""
+  validation {
+    condition     = !var.deploy_service || var.oidc_issuer != ""
+    error_message = "Set oidc_issuer before deploy_service is true."
+  }
 }
 
 variable "oidc_client_id" {
   description = "Client id of the OIDC application. Its secret goes in Secret Manager, not here."
   type        = string
+  default     = ""
+  validation {
+    condition     = !var.deploy_service || var.oidc_client_id != ""
+    error_message = "Set oidc_client_id before deploy_service is true."
+  }
 }
 
 variable "oidc_require_verified_email" {
@@ -137,7 +149,7 @@ variable "allowed_domains" {
   type        = list(string)
   default     = []
   validation {
-    condition     = length(var.allowed_emails) + length(var.allowed_domains) > 0
-    error_message = "Set allowed_emails or allowed_domains, or nobody can sign in."
+    condition     = !var.deploy_service || length(var.allowed_emails) + length(var.allowed_domains) > 0
+    error_message = "Set allowed_emails or allowed_domains before deploy_service is true, or nobody can sign in."
   }
 }

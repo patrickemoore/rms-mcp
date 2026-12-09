@@ -20,6 +20,12 @@ to GHCR.
 
 ## Steps (about 15 minutes the first time)
 
+Shortcut for steps 1 and 4: in [Cloud Shell](https://shell.cloud.google.com), run
+`git clone https://github.com/patrickemoore/rms-mcp && rms-mcp/scripts/gcp-bootstrap.sh`. It creates
+a new project, links your billing account, keeps OpenTofu state in a private bucket in that
+project, and applies `infra/` with only the secrets, registry and kill switch. Then continue at
+step 5. Settings such as RMS ids and the OIDC client are only needed from step 6.
+
 1. Create a Google Cloud project with billing linked, install OpenTofu and `gcloud`, and run
    `gcloud auth application-default login`.
 2. Create an OIDC application at your identity provider (Google, Microsoft Entra, Amazon Cognito,
