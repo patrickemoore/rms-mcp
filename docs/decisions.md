@@ -15,3 +15,21 @@ Short records of choices made, and why. Newest at the bottom.
    scaffold depends only on `mcp`.
 6. **Commit policy check.** CI rejects commits not authored by the maintainer's noreply identity
    (bots excepted) and commits carrying AI attribution trailers, to keep history clean.
+7. **Read-only by construction.** The RMS client sends only `GET`, `POST` to a path ending in
+   `/search`, and the `POST /authToken` login. `rms/guard.py` checks every request before it leaves
+   and refuses `..` segments. There are no escape-hatch tools for arbitrary paths in 0.x.
+8. **Allowlist, never blocklist.** `privacy.py` names every field each tool may return. Unknown or new
+   RMS fields never pass through. Guest names are the only optional personal field, behind the
+   operator's `RMS_SHOW_GUEST_NAME`; no tool argument can widen the output.
+9. **Status filtering runs on the server.** RMS ignores the status filter in reservation searches, so
+   `search_reservations` fetches the date window and filters `status` itself (case and spaces ignored).
+10. **Fetch all pages, then page for the model.** Reservation searches walk RMS's 500-row pages up to
+    `RMS_MAX_RECORDS` (default 5000) and then slice `offset`/`limit` for the model, so totals and status
+    filters are exact. Past the cap the tool asks the model to narrow the window instead of truncating.
+11. **In-house = `inhouseOnDate` plus same-day arrivals.** Each stay is then checked as
+    `arrival <= day < departure`, so the result is right whether RMS reads the date as midnight or as
+    the whole day. Room-nights reuse it: in house on the first night, plus arrivals in the period,
+    each stay clipped to the period.
+12. **One shared token, nothing else cached.** The token from `POST /authToken` is reused until five
+    minutes before its `expiryDate` (50 minutes if RMS omits it), and replaced once on a `401`. Results
+    are never cached.
