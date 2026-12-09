@@ -33,3 +33,17 @@ Short records of choices made, and why. Newest at the bottom.
 12. **One shared token, nothing else cached.** The token from `POST /authToken` is reused until five
     minutes before its `expiryDate` (50 minutes if RMS omits it), and replaced once on a `401`. Results
     are never cached.
+13. **Remote access is delegated to the operator's OIDC provider.** `--remote` makes rms-mcp an OAuth
+    2.1 authorization server for Claude and ChatGPT (dynamic client registration, PKCE) that sends
+    people to any OpenID Connect provider (Google, Entra ID, Cognito, Okta and others). RMS has no
+    per-user API accounts, so access is an explicit email or domain allowlist, closed by default and
+    checked on every request. Codes and tokens are AES-GCM sealed blobs, so no database is needed.
+14. **The ID token's signature is not checked.** It comes straight from the provider's HTTPS token
+    endpoint, which OpenID Connect Core 1.0 section 3.1.3.7 allows in place of a signature check. This
+    avoids a JWT/JWKS dependency; issuer, audience, expiry, nonce and a verified email are all checked.
+15. **Sessions end a fixed time after sign-in.** Refreshing never extends a session past
+    `SESSION_DAYS` (default 7), so people go back through the provider regularly and an account
+    disabled there loses access within that time.
+16. **One audit line per sign-in and per tool call.** JSON on stdout with the user's email, the tool,
+    its arguments (clipped at 2000 characters) and whether it succeeded, never the result. With one
+    shared RMS credential it is the only record of who looked at what.
