@@ -32,8 +32,10 @@ whenever `infra/versions.tf` changes. Commit it as `infra/.terraform.lock.hcl`.
 
 ## Releasing
 
-1. Bump the version in `pyproject.toml`, `uv.lock`, `server.json` (two places) and
-   `packaging/mcpb/manifest.json` in one commit, and ship it to `main` like any change.
+1. Bump the version in `pyproject.toml`, `uv.lock`, `server.json` (two places),
+   `packaging/mcpb/manifest.json` and `CITATION.cff` (with `date-released`), add a `## X.Y.Z`
+   section to `CHANGELOG.md`, and ship it to `main` like any change. The release notes are that
+   section.
 2. Publish a GitHub release `vX.Y.Z` on `main` from github.com; that creates the tag.
 
 The same workflow then re-runs every check and, only if all pass, publishes to PyPI (trusted

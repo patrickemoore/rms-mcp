@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use RMS MCP in your work, please cite it as below."
+title: "RMS MCP"
+abstract: "Read-only MCP server for the RMS Cloud property management API."
+authors:
+  - family-names: Moore
+    given-names: Patrick
+version: 0.1.0
+date-released: 2026-12-11
+license: Apache-2.0
+repository-code: "https://github.com/patrickemoore/rms-mcp"

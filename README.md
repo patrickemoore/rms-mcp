@@ -2,6 +2,10 @@
 
 ![RMS MCP showing a balances_owing tool call and its reply](docs/hero.png)
 
+[![CI](https://github.com/patrickemoore/rms-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/patrickemoore/rms-mcp/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/patrickemoore/rms-mcp/graph/badge.svg)](https://codecov.io/gh/patrickemoore/rms-mcp)
+[![Licence](https://img.shields.io/github/license/patrickemoore/rms-mcp)](LICENSE)
+
 <!-- mcp-name: io.github.patrickemoore/rms-mcp -->
 
 RMS MCP is an [MCP](https://modelcontextprotocol.io) server that lets Claude, ChatGPT or any MCP client read
