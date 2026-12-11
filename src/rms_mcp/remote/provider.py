@@ -20,7 +20,9 @@ from rms_mcp.remote.settings import RemoteSettings
 STATE_TTL = 600
 
 
-class GateProvider(OAuthAuthorizationServerProvider[tokens.UserCode, tokens.UserRefresh, tokens.UserAccessToken]):
+class GateProvider(
+    OAuthAuthorizationServerProvider[tokens.UserCode, tokens.UserRefresh, tokens.UserAccessToken]
+):
     """Implements the SDK's ``OAuthAuthorizationServerProvider`` protocol."""
 
     def __init__(self, settings: RemoteSettings, sealer: Sealer, oidc: OIDCClient) -> None:
@@ -37,15 +39,25 @@ class GateProvider(OAuthAuthorizationServerProvider[tokens.UserCode, tokens.User
         body = self.sealer.open("client", client_id)
         return OAuthClientInformationFull(client_id=client_id, **body) if body else None
 
-    async def authorize(self, client: OAuthClientInformationFull, params: AuthorizationParams) -> str:
+    async def authorize(
+        self, client: OAuthClientInformationFull, params: AuthorizationParams
+    ) -> str:
         """Send the user to the OIDC provider, carrying the client's request in the sealed state."""
         nonce, verifier = secrets.token_urlsafe(24), secrets.token_urlsafe(48)
         pending = params.model_dump(mode="json") | {"client_id": client.client_id}
-        state = self.sealer.seal("state", pending | {"nonce": nonce, "verifier": verifier}, STATE_TTL)
-        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+        state = self.sealer.seal(
+            "state", pending | {"nonce": nonce, "verifier": verifier}, STATE_TTL
+        )
+        challenge = (
+            base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+            .rstrip(b"=")
+            .decode()
+        )
         return await self.oidc.authorize_url(state=state, nonce=nonce, challenge=challenge)
 
-    async def load_authorization_code(self, client: OAuthClientInformationFull, code: str) -> tokens.UserCode | None:
+    async def load_authorization_code(
+        self, client: OAuthClientInformationFull, code: str
+    ) -> tokens.UserCode | None:
         """Open a code minted by the callback."""
         found = tokens.read_code(self.sealer, code)
         return found if found and found.client_id == client.client_id else None
@@ -57,14 +69,19 @@ class GateProvider(OAuthAuthorizationServerProvider[tokens.UserCode, tokens.User
         del client
         return tokens.issue(self.sealer, authorization_code, authorization_code.scopes)
 
-    async def load_refresh_token(self, client: OAuthClientInformationFull, token: str) -> tokens.UserRefresh | None:
+    async def load_refresh_token(
+        self, client: OAuthClientInformationFull, token: str
+    ) -> tokens.UserRefresh | None:
         """Open a refresh token for this client, if its user is still allowed."""
         found = tokens.read_refresh(self.sealer, token)
         ok = found and found.client_id == client.client_id and self.settings.allows(found.email)
         return found if ok else None
 
     async def exchange_refresh_token(
-        self, client: OAuthClientInformationFull, refresh_token: tokens.UserRefresh, scopes: list[str]
+        self,
+        client: OAuthClientInformationFull,
+        refresh_token: tokens.UserRefresh,
+        scopes: list[str],
     ) -> OAuthToken:
         """Rotate tokens within the same session."""
         del client
@@ -76,4 +93,4 @@ class GateProvider(OAuthAuthorizationServerProvider[tokens.UserCode, tokens.User
         return found if found and self.settings.allows(found.email) else None
 
     async def revoke_token(self, token: object) -> None:
-        """Sealed tokens can't be revoked one by one; they expire. Change SEAL_KEY to end every session."""
+        """Sealed tokens can't be revoked singly; they expire. A new SEAL_KEY ends all sessions."""

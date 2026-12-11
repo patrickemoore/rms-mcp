@@ -10,7 +10,11 @@ SEALER = Sealer(b"k" * 32)
 
 def grant(session_left: int) -> tokens.UserRefresh:
     return tokens.UserRefresh(
-        token="t", client_id="c", scopes=[], email="a@b.test", session_ends=int(time.time()) + session_left
+        token="t",
+        client_id="c",
+        scopes=[],
+        email="a@b.test",
+        session_ends=int(time.time()) + session_left,
     )
 
 

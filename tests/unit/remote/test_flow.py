@@ -72,16 +72,19 @@ def test_bad_provider_code_goes_back_with_error(idp: FakeIdP) -> None:
 
 def test_forged_state_is_refused(idp: FakeIdP) -> None:
     with remote_client(idp) as client:
-        assert client.get("/oauth/callback", params={"code": "x", "state": "forged"}).status_code == 400
+        response = client.get("/oauth/callback", params={"code": "x", "state": "forged"})
+        assert response.status_code == 400
 
 
 def test_refresh_rotates_tokens(idp: FakeIdP) -> None:
     with remote_client(idp) as client:
         client_id, tokens = sign_in(client, idp)
-        form = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"], "client_id": client_id}
+        form = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"]}
+        form["client_id"] = client_id
         response = client.post("/token", data=form)
         assert response.status_code == 200, response.text
-        assert call_tool(client, response.json()["access_token"], "echo", {"text": "x"}).status_code == 200
+        fresh = response.json()["access_token"]
+        assert call_tool(client, fresh, "echo", {"text": "x"}).status_code == 200
 
 
 def test_removing_a_user_cuts_off_existing_tokens(idp: FakeIdP) -> None:
@@ -89,5 +92,6 @@ def test_removing_a_user_cuts_off_existing_tokens(idp: FakeIdP) -> None:
         client_id, tokens = sign_in(client, idp)
     with remote_client(idp, allowed_emails=frozenset()) as client:
         assert call_tool(client, tokens["access_token"], "echo", {"text": "x"}).status_code == 401
-        form = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"], "client_id": client_id}
+        form = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"]}
+        form["client_id"] = client_id
         assert client.post("/token", data=form).status_code == 400

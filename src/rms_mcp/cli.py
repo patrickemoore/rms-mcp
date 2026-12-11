@@ -25,15 +25,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse command line options."""
     parser = argparse.ArgumentParser(prog=NAME, description="Read-only MCP server for RMS Cloud.")
     parser.add_argument("--version", action="version", version=f"{NAME} {version(NAME)}")
-    parser.add_argument("--http", action="store_true", help="serve streamable HTTP instead of stdio")
+    parser.add_argument(
+        "--http", action="store_true", help="serve streamable HTTP instead of stdio"
+    )
     parser.add_argument("--host", default="127.0.0.1", help="HTTP bind address (default 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8000, help="HTTP port (default 8000)")
-    parser.add_argument("--remote", action="store_true", help="HTTP behind OIDC sign-in (see docs/remote.md)")
+    parser.add_argument(
+        "--remote", action="store_true", help="HTTP behind OIDC sign-in (see docs/remote.md)"
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    """Run the server over stdio, streamable HTTP with ``--http``, or signed-in HTTP with ``--remote``."""
+    """Serve over stdio, streamable HTTP (``--http``) or signed-in HTTP (``--remote``)."""
     args = parse_args(argv)
     try:
         server = _server(remote=args.remote)

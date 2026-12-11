@@ -1,16 +1,18 @@
-"""Invented lookup records shaped like RMS REST API 1.4.48.1 responses. No real properties or people."""
+"""Invented lookup records shaped like RMS REST API 1.4.48.1 responses. Nothing real."""
 
 from typing import Any
 
 from tests.fake_rms.pii import LOOKUP
 
+TZ = "Example/Standard"
 PROPERTIES: list[dict[str, Any]] = [
-    {"id": 1, "name": "Example Bay Resort", "code": "EBR", "inactive": False, "timeZoneId": "Example/Standard"},
-    {"id": 2, "name": "Sample Hills Holiday Park", "code": "SHP", "inactive": False, "timeZoneId": "Example/Standard"},
-    {"id": 3, "name": "Closed Test Lodge", "code": "CTL", "inactive": True, "timeZoneId": "Example/Standard"},
+    {"id": 1, "name": "Example Bay Resort", "code": "EBR", "inactive": False},
+    {"id": 2, "name": "Sample Hills Holiday Park", "code": "SHP", "inactive": False},
+    {"id": 3, "name": "Closed Test Lodge", "code": "CTL", "inactive": True},
 ]
 for _p in PROPERTIES:
-    _p |= {"accountingDate": "2026-03-01 00:00:00", "rmsClientId": 5000, "useSecondaryCurrency": "useDefault"}
+    _p |= {"accountingDate": "2026-03-01 00:00:00", "rmsClientId": 5000, "timeZoneId": TZ}
+    _p["useSecondaryCurrency"] = "useDefault"
 
 
 def _area(area_id: int, name: str, category_id: int, property_id: int) -> dict[str, Any]:
@@ -46,16 +48,19 @@ CATEGORIES: list[dict[str, Any]] = [
     {"id": 23, "name": "Powered Site", "propertyId": 2, "numberOfAreas": 32, "inactive": False},
 ]
 for _c in CATEGORIES:
-    _c |= {"categoryClass": "Accommodation", "longDescription": "", "allowBookingByCategory": True, **LOOKUP}
+    _c |= {"categoryClass": "Accommodation", "longDescription": "", **LOOKUP}
+    _c["allowBookingByCategory"] = True
 
-BILL_TO = {"account1": "Guest", "account2": "Guest", "phone": "Guest", "electricty": "Guest", "gas": "Guest"}
+BILL_TO = dict.fromkeys(("account1", "account2", "phone", "electricty", "gas"), "Guest")
 PAYMENT_MODES: list[dict[str, Any]] = [
-    {"id": 1, "code": "GST", "description": "Guest pays", "inactive": False, "billTo": BILL_TO},
-    {"id": 2, "code": "CO", "description": "Company pays accommodation", "inactive": False, "billTo": BILL_TO},
+    {"id": 1, "code": "GST", "description": "Guest pays", "inactive": False},
+    {"id": 2, "code": "CO", "description": "Company pays accommodation", "inactive": False},
 ]
+for _m in PAYMENT_MODES:
+    _m["billTo"] = BILL_TO
 MARKET_SEGMENTS: list[dict[str, Any]] = [
     {"id": 31, "name": "Leisure", "code": "LEI", "inactive": False, "shortDescription": "Leisure"},
-    {"id": 32, "name": "Corporate", "code": "COR", "inactive": False, "shortDescription": "Corporate"},
+    {"id": 32, "name": "Corporate", "code": "COR", "inactive": False, "shortDescription": "Corp"},
 ]
 BOOKING_SOURCES: list[dict[str, Any]] = [
     {"id": 41, "name": "Direct", "code": "DIR", "inactive": False},

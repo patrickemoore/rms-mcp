@@ -43,7 +43,11 @@ def lookup(request: Request, kind: str) -> Response:
         prop = request.query_params.get("propertyId")
         if not prop:
             return error("propertyId is required.", 400)
-        rows = [models.lookup(kind, r, _model(request)) for r in BY_PROPERTY[kind] if str(r["propertyId"]) == prop]
+        rows = [
+            models.lookup(kind, r, _model(request))
+            for r in BY_PROPERTY[kind]
+            if str(r["propertyId"]) == prop
+        ]
     page = _page(rows, request, MAX_LIMIT)
     return error("limit must be between 1 and 500", 400) if page is None else JSONResponse(page)
 
@@ -61,8 +65,10 @@ async def reservation_search(request: Request) -> Response:
 
 
 def reservation(request: Request, raw_id: str, part: str) -> Response:
-    """GET /reservations/{id} (an array of one, per the spec) or /reservations/{id}/actualAccount."""
-    found = next((r for r in records.RESERVATIONS if raw_id.isdigit() and r["id"] == int(raw_id)), None)
+    """GET /reservations/{id} (an array of one per the spec) or /reservations/{id}/actualAccount."""
+    found = next(
+        (r for r in records.RESERVATIONS if raw_id.isdigit() and r["id"] == int(raw_id)), None
+    )
     if found is None:
         return error("Reservation not found", 404)
     if part == "actualAccount":

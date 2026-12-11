@@ -22,7 +22,9 @@ def anyio_backend() -> str:
 
 def make_settings(**overrides: Any) -> Settings:
     """Settings pointing at the stub, with test credentials."""
-    return replace(Settings(client_id=1, client_password="cp", agent_id=2, agent_password="ap"), **overrides)
+    return replace(
+        Settings(client_id=1, client_password="cp", agent_id=2, agent_password="ap"), **overrides
+    )
 
 
 def make_rms(**overrides: Any) -> RmsClient:

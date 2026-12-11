@@ -1,4 +1,4 @@
-"""End to end: ``rms-mcp --remote`` as a real HTTP server, with the fake RMS and the fake OIDC provider."""
+"""End to end: ``rms-mcp --remote`` as a real HTTP server, with fake RMS and fake OIDC provider."""
 
 import json
 import os
@@ -74,7 +74,10 @@ def test_email_not_on_the_allowlist_is_turned_away(stack: Stack) -> None:
     with httpx2.Client(follow_redirects=False, timeout=30) as http:
         granted = _signed_in(stack, http, DENIED)
     assert granted.get("error") == "access_denied"
-    assert any(a["audit"] == "sign_in" and a["user"] == DENIED and a["outcome"] == "denied" for a in stack.audit())
+    assert any(
+        a["audit"] == "sign_in" and a["user"] == DENIED and a["outcome"] == "denied"
+        for a in stack.audit()
+    )
 
 
 @pytest.mark.parametrize("token", ["", "not-a-token"])

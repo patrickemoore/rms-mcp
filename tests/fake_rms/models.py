@@ -27,7 +27,11 @@ RESERVATION_BASIC = (
     "groupReservationId",
     "marketSegmentId",
     "subMarketSegmentId",
-    *(k for k in DOCUMENTED if k not in {"cardId", "preAuthCode", "preAuthExpDate", "attendees", "billing", "eta"}),
+    *(
+        k
+        for k in DOCUMENTED
+        if k not in {"cardId", "preAuthCode", "preAuthExpDate", "attendees", "billing", "eta"}
+    ),
 )
 AREA_LITE = ("id", "name", "categoryId", "propertyId")
 CATEGORY_LITE = ("id", "name", "propertyId")
@@ -47,5 +51,5 @@ def reservation(record: dict[str, Any], model: str) -> dict[str, Any]:
 
 
 def lookup(kind: str, record: dict[str, Any], model: str) -> dict[str, Any]:
-    """A property, area or category in the requested model type; basic and full return everything here."""
+    """A property, area or category in the requested model type; basic and full return all of it."""
     return _pick(record, LITE[kind]) if model == "lite" else record

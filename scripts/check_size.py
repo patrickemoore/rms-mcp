@@ -18,7 +18,9 @@ def problems(path: Path) -> list[str]:
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             length = (node.end_lineno or node.lineno) - node.lineno + 1
             if length > MAX_FUNC:
-                found.append(f"{path}:{node.lineno} {node.name}() is {length} lines (max {MAX_FUNC})")
+                found.append(
+                    f"{path}:{node.lineno} {node.name}() is {length} lines (max {MAX_FUNC})"
+                )
     return found
 
 

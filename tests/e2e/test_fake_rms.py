@@ -1,4 +1,4 @@
-"""End to end: ``python -m rms_mcp`` over stdio, talking real HTTP to the fake RMS in another process."""
+"""End to end: ``python -m rms_mcp`` over stdio, with real HTTP to a fake RMS process."""
 
 import json
 from collections.abc import Iterator
@@ -34,7 +34,9 @@ async def test_tools_answer_and_nothing_is_written(origin: str) -> None:
         assert {"list_properties", "search_reservations", "get_reservation_balance"} <= names
         assert "Example Bay Resort" in json.dumps(await _call(client, "list_properties"))
         assert "1001" in json.dumps(await _call(client, "search_reservations", WEEK))
-        assert "120.5" in json.dumps(await _call(client, "get_reservation_balance", {"reservation_id": 1001}))
+        assert "120.5" in json.dumps(
+            await _call(client, "get_reservation_balance", {"reservation_id": 1001})
+        )
     state = fake_state(origin)
     assert state["writes"] == []
     assert state["auth_calls"] == before + 1, "the token should be fetched once and reused"

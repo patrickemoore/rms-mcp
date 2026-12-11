@@ -34,7 +34,9 @@ def record(event: str, **fields: Any) -> None:  # noqa: ANN401 - any JSON-able v
     LOG.info(json.dumps({"audit": event, "time": stamp, **fields}, sort_keys=True, default=str))
 
 
-async def audit_tool_calls(ctx: ServerRequestContext[Any, Any], call_next: CallNext) -> HandlerResult:
+async def audit_tool_calls(
+    ctx: ServerRequestContext[Any, Any], call_next: CallNext
+) -> HandlerResult:
     """Server middleware: log each ``tools/call`` with the caller's identity, then run it."""
     if ctx.method != "tools/call":
         return await call_next(ctx)

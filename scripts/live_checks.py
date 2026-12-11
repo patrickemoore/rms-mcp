@@ -1,4 +1,4 @@
-"""The calls ``verify_live.py`` makes: one per tool, with arguments any RMS account should accept."""
+"""The calls ``verify_live.py`` makes: one per tool, with arguments any account accepts."""
 
 import re
 from datetime import date, timedelta
@@ -17,7 +17,10 @@ STATIC: list[Check] = [
 def checks(day: date, property_id: int) -> list[Check]:
     """One call per list or report tool for one property, around ``day``."""
     ids = {"property_ids": [property_id]}
-    fortnight = {"from_date": (day - timedelta(14)).isoformat(), "to_date": (day + timedelta(14)).isoformat()}
+    fortnight = {
+        "from_date": (day - timedelta(14)).isoformat(),
+        "to_date": (day + timedelta(14)).isoformat(),
+    }
     return [
         *STATIC,
         ("list_areas", {"property_id": property_id}),
@@ -26,7 +29,10 @@ def checks(day: date, property_id: int) -> list[Check]:
         ("arrivals", {"day": day.isoformat(), **ids}),
         ("departures", {"day": day.isoformat(), **ids}),
         ("in_house", {"day": day.isoformat(), **ids}),
-        ("room_nights", {"from_date": (day - timedelta(7)).isoformat(), "to_date": day.isoformat(), **ids}),
+        (
+            "room_nights",
+            {"from_date": (day - timedelta(7)).isoformat(), "to_date": day.isoformat(), **ids},
+        ),
     ]
 
 
@@ -46,5 +52,7 @@ def follow_ups(reservation_ids: list[int]) -> list[Check]:
 
 def privacy(text: str) -> str:
     """Flag anything shaped like an email or card number, without showing it."""
-    found = [name for name, pattern in (("email", EMAIL), ("card number", CARD)) if pattern.search(text)]
+    found = [
+        name for name, pattern in (("email", EMAIL), ("card number", CARD)) if pattern.search(text)
+    ]
     return "LEAK: " + ", ".join(found) if found else "clean"

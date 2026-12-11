@@ -8,7 +8,9 @@ from mcp_types import ToolAnnotations
 
 from rms_mcp.tools import desk, lookups, reservations, search, stays
 
-READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True)
+READ_ONLY = ToolAnnotations(
+    read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True
+)
 
 TOOLS: tuple[Callable[..., Any], ...] = (
     lookups.list_properties,

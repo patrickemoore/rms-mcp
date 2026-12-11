@@ -10,7 +10,12 @@ pytestmark = pytest.mark.anyio
 
 @pytest.mark.parametrize(
     ("method", "path"),
-    [("POST", "/reservations"), ("PUT", "/reservations/1001"), ("PATCH", "/reservations/1001"), ("DELETE", "/areas")],
+    [
+        ("POST", "/reservations"),
+        ("PUT", "/reservations/1001"),
+        ("PATCH", "/reservations/1001"),
+        ("DELETE", "/areas"),
+    ],
 )
 async def test_writes_are_refused_and_recorded(method: str, path: str) -> None:
     app = create_app()

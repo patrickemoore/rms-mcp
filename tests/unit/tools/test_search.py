@@ -14,7 +14,11 @@ async def test_search_by_name_and_id(mcp_client: Client) -> None:
     hits = (await call(mcp_client, "search", {"query": "room 1"}))["results"]
     assert {h["id"] for h in hits} == {"area:11"}
     hits = (await call(mcp_client, "search", {"query": "2"}))["results"]
-    assert hits[0] == {"id": "reservation:2", "title": "Reservation 2", "url": "https://rms.test/reservations/2"}
+    assert hits[0] == {
+        "id": "reservation:2",
+        "title": "Reservation 2",
+        "url": "https://rms.test/reservations/2",
+    }
 
 
 async def test_fetch_reservation_includes_balances(mcp_client: Client) -> None:

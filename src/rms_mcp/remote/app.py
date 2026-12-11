@@ -20,14 +20,19 @@ class ServerFactory(Protocol):
     """Builds the tool server with the auth pieces remote mode hands it."""
 
     def __call__(
-        self, *, auth_server_provider: OAuthAuthorizationServerProvider[Any, Any, Any], auth: AuthSettings
+        self,
+        *,
+        auth_server_provider: OAuthAuthorizationServerProvider[Any, Any, Any],
+        auth: AuthSettings,
     ) -> MCPServer[Any]:
         """Return the server."""
         ...
 
 
 def build_remote_server(
-    settings: RemoteSettings, make_server: ServerFactory, transport: httpx2.AsyncBaseTransport | None = None
+    settings: RemoteSettings,
+    make_server: ServerFactory,
+    transport: httpx2.AsyncBaseTransport | None = None,
 ) -> MCPServer[Any]:
     """Wrap ``make_server``'s tools in the OIDC gate and audit log; ``transport`` is for tests."""
     provider = GateProvider(settings, Sealer(settings.seal_key), OIDCClient(settings, transport))

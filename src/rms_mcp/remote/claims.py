@@ -41,7 +41,9 @@ def payload(id_token: str) -> dict[str, Any]:
     return body
 
 
-def identity(claims: dict[str, Any], *, issuer: str, client_id: str, nonce: str, verified: bool) -> Identity:
+def identity(
+    claims: dict[str, Any], *, issuer: str, client_id: str, nonce: str, verified: bool
+) -> Identity:
     """Return the identity if every check passes, else raise ``SignInError``."""
     audience = claims.get("aud")
     audiences = audience if isinstance(audience, list) else [audience]

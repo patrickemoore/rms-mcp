@@ -7,7 +7,10 @@ import pytest
 from tests.privacy.harness import leak_client
 
 pytestmark = pytest.mark.anyio
-WIDENING = re.compile(r"field|include|pii|guest_?name|raw|verbose|model_?type|full|detail|path|endpoint", re.IGNORECASE)
+WIDENING = re.compile(
+    r"field|include|pii|guest_?name|raw|verbose|model_?type|full|detail|path|endpoint",
+    re.IGNORECASE,
+)
 
 
 async def test_no_argument_can_widen_output() -> None:
@@ -15,7 +18,9 @@ async def test_no_argument_can_widen_output() -> None:
         tools = (await client.list_tools()).tools
     for tool in tools:
         names = list(tool.input_schema.get("properties", {}))
-        assert not [n for n in names if WIDENING.search(n)], f"{tool.name} takes a field-widening argument"
+        assert not [n for n in names if WIDENING.search(n)], (
+            f"{tool.name} takes a field-widening argument"
+        )
 
 
 async def test_every_tool_is_read_only() -> None:

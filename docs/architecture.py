@@ -24,7 +24,9 @@ def png(name: str, cx: int, cy: int) -> str:
 def path(d: str, cx: int, cy: int, *, fill: str) -> str:
     """Place a 64x64 vector icon centred on (cx, cy)."""
     x, y = cx - ICON // 2, cy - ICON // 2
-    style = f'fill="{fill}" stroke="{INK}" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"'
+    style = (
+        f'fill="{fill}" stroke="{INK}" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"'
+    )
     return f'<path transform="translate({x} {y})" d="{d}" {style}/>'
 
 

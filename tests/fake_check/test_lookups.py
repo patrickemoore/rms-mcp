@@ -24,8 +24,12 @@ async def test_property_scoped_lookups_need_property(path: str) -> None:
 
 async def test_areas_page_with_limit_and_offset() -> None:
     async with fake_http() as http:
-        first = (await http.get("/areas", params={"propertyId": 2, "limit": 20, "modelType": "lite"})).json()
-        rest = (await http.get("/areas", params={"propertyId": 2, "limit": 20, "offset": 20})).json()
+        first = (
+            await http.get("/areas", params={"propertyId": 2, "limit": 20, "modelType": "lite"})
+        ).json()
+        rest = (
+            await http.get("/areas", params={"propertyId": 2, "limit": 20, "offset": 20})
+        ).json()
         default = (await http.get("/areas", params={"propertyId": 2})).json()
     assert len(first) == 20
     assert set(first[0]) == {"id", "name", "categoryId", "propertyId"}
@@ -39,7 +43,9 @@ async def test_lookup_limit_out_of_range_is_400(limit: int) -> None:
         assert (await http.get("/paymentModes", params={"limit": limit})).status_code == 400
 
 
-@pytest.mark.parametrize(("path", "count"), [("/paymentModes", 2), ("/marketSegments", 2), ("/bookingSources", 2)])
+@pytest.mark.parametrize(
+    ("path", "count"), [("/paymentModes", 2), ("/marketSegments", 2), ("/bookingSources", 2)]
+)
 async def test_global_lookups(path: str, count: int) -> None:
     async with fake_http() as http:
         assert len((await http.get(path)).json()) == count

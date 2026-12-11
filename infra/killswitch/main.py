@@ -19,5 +19,7 @@ def stop_billing(event: Any) -> None:  # noqa: ANN401 - CloudEvent
         return
     credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-billing"])
     session = AuthorizedSession(credentials)
-    url = logic.detach_billing(lambda u, body: session.put(u, json=body).raise_for_status(), os.environ["PROJECT_ID"])
+    url = logic.detach_billing(
+        lambda u, body: session.put(u, json=body).raise_for_status(), os.environ["PROJECT_ID"]
+    )
     print(f"Budget exceeded; detached billing via {url}")  # noqa: T201 - goes to Cloud Logging

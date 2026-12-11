@@ -26,7 +26,9 @@ def make_callback(provider: GateProvider) -> Handler:
         if pending is None:
             return PlainTextResponse(EXPIRED, status_code=400)
         if "code" not in query:
-            return _redirect(str(pending["redirect_uri"]), error="access_denied", state=pending["state"])
+            return _redirect(
+                str(pending["redirect_uri"]), error="access_denied", state=pending["state"]
+            )
         return await _finish(provider, pending, query["code"])
 
     return callback
@@ -35,7 +37,9 @@ def make_callback(provider: GateProvider) -> Handler:
 async def _finish(provider: GateProvider, pending: dict[str, Any], code: str) -> Response:
     back, state = str(pending["redirect_uri"]), pending["state"]
     try:
-        who = await provider.oidc.sign_in(code, verifier=pending["verifier"], nonce=pending["nonce"])
+        who = await provider.oidc.sign_in(
+            code, verifier=pending["verifier"], nonce=pending["nonce"]
+        )
     except SignInError as exc:
         audit.record("sign_in", outcome="failed", reason=str(exc))
         return _redirect(back, error="access_denied", error_description=str(exc), state=state)
@@ -47,7 +51,13 @@ async def _finish(provider: GateProvider, pending: dict[str, Any], code: str) ->
 
 
 def _seal_code(provider: GateProvider, pending: dict[str, Any], who: Identity) -> str:
-    keep = ("client_id", "code_challenge", "redirect_uri", "redirect_uri_provided_explicitly", "resource")
+    keep = (
+        "client_id",
+        "code_challenge",
+        "redirect_uri",
+        "redirect_uri_provided_explicitly",
+        "resource",
+    )
     body = {k: pending[k] for k in keep} | {"scopes": pending.get("scopes") or []}
     now = time.time()
     body |= {"email": who.email, "subject": who.subject, "expires_at": now + tokens.CODE_TTL}

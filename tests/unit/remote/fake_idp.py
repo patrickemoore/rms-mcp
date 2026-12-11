@@ -1,4 +1,4 @@
-"""A fake OIDC provider: discovery, and a token endpoint that checks PKCE and returns an ID token."""
+"""A fake OIDC provider: discovery, and a token endpoint that checks PKCE, returns an ID token."""
 
 import base64
 import hashlib
@@ -26,7 +26,13 @@ def jwt(claims: dict[str, Any]) -> str:
 
 def claims_for(email: str, nonce: str, **extra: Any) -> dict[str, Any]:
     """Valid ID token claims for ``email``."""
-    base = {"iss": ISSUER, "aud": CLIENT_ID, "sub": f"sub-{email}", "email": email, "email_verified": True}
+    base = {
+        "iss": ISSUER,
+        "aud": CLIENT_ID,
+        "sub": f"sub-{email}",
+        "email": email,
+        "email_verified": True,
+    }
     return base | {"exp": time.time() + 300, "nonce": nonce} | extra
 
 

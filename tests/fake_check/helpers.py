@@ -19,7 +19,9 @@ LOGIN: dict[str, Any] = {
 
 
 @asynccontextmanager
-async def fake_http(app: Starlette | None = None, *, login: bool = True) -> AsyncIterator[httpx2.AsyncClient]:
+async def fake_http(
+    app: Starlette | None = None, *, login: bool = True
+) -> AsyncIterator[httpx2.AsyncClient]:
     """A client for the fake; with ``login`` it already carries a valid ``authtoken`` header."""
     transport = httpx2.ASGITransport(app=app or create_app())
     async with httpx2.AsyncClient(transport=transport, base_url="https://restapi.test") as http:

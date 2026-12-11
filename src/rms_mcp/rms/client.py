@@ -17,11 +17,15 @@ USER_AGENT = "rms-mcp (+https://github.com/patrickemoore/rms-mcp)"
 class RmsClient:
     """Read-only RMS client bound to one organisation credential."""
 
-    def __init__(self, settings: Settings, transport: httpx2.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self, settings: Settings, transport: httpx2.AsyncBaseTransport | None = None
+    ) -> None:
         """Create the HTTP client; ``transport`` is for tests."""
         self.settings = settings
         self._base: str | None = settings.base_url
-        self._http = httpx2.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=60.0, transport=transport)
+        self._http = httpx2.AsyncClient(
+            headers={"User-Agent": USER_AGENT}, timeout=60.0, transport=transport
+        )
         self._tokens = TokenCache(self._new_token)
 
     async def get(self, path: str, params: Params | None = None) -> Any:  # noqa: ANN401 - raw JSON
@@ -32,7 +36,9 @@ class RmsClient:
         """POST a search body to a path ending in ``/search``."""
         return await self._call("POST", path, params, body)
 
-    async def _call(self, method: str, path: str, params: Params | None, body: Mapping[str, Any] | None) -> Any:  # noqa: ANN401
+    async def _call(
+        self, method: str, path: str, params: Params | None, body: Mapping[str, Any] | None
+    ) -> Any:  # noqa: ANN401
         check_read_only(method, path)
         query = {k: str(v) for k, v in (params or {}).items() if v is not None}
         for attempt in (1, 2):

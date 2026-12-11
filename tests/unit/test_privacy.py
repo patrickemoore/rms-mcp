@@ -13,17 +13,33 @@ from tests.unit.stub_data import ACCOUNT, LEAK, RESERVATIONS
 pytestmark = pytest.mark.anyio
 DAY = {"day": "2026-03-03"}
 CALLS: list[tuple[str, dict[str, Any]]] = [
-    ("list_properties", {}), ("list_areas", {}), ("list_categories", {}), ("list_payment_modes", {}),
-    ("list_market_segments", {}), ("list_booking_sources", {}), ("get_reservation", {"reservation_id": 1}),
-    ("search_reservations", {"dates": "arrive", "from_date": "2026-02-01", "to_date": "2026-03-31"}),
-    ("get_reservation_balance", {"reservation_id": 1}), ("arrivals", DAY), ("departures", DAY), ("in_house", DAY),
-    ("room_nights", {"from_date": "2026-03-01", "to_date": "2026-03-09"}), ("balances_owing", {"reservation_ids": [1]}),
-    ("search", {"query": "o"}), ("fetch", {"id": "reservation:1"}), ("fetch", {"id": "property:1"}),
-]  # fmt: skip
+    ("list_properties", {}),
+    ("list_areas", {}),
+    ("list_categories", {}),
+    ("list_payment_modes", {}),
+    ("list_market_segments", {}),
+    ("list_booking_sources", {}),
+    ("get_reservation", {"reservation_id": 1}),
+    (
+        "search_reservations",
+        {"dates": "arrive", "from_date": "2026-02-01", "to_date": "2026-03-31"},
+    ),
+    ("get_reservation_balance", {"reservation_id": 1}),
+    ("arrivals", DAY),
+    ("departures", DAY),
+    ("in_house", DAY),
+    ("room_nights", {"from_date": "2026-03-01", "to_date": "2026-03-09"}),
+    ("balances_owing", {"reservation_ids": [1]}),
+    ("search", {"query": "o"}),
+    ("fetch", {"id": "reservation:1"}),
+    ("fetch", {"id": "property:1"}),
+]
 
 
 @pytest.mark.parametrize(("tool", "args"), CALLS)
-async def test_no_tool_leaks_personal_data(mcp_client: Client, tool: str, args: dict[str, Any]) -> None:
+async def test_no_tool_leaks_personal_data(
+    mcp_client: Client, tool: str, args: dict[str, Any]
+) -> None:
     result = await mcp_client.call_tool(tool, args)
     text = str(result.content) + str(result.structured_content)
     assert not result.is_error, text

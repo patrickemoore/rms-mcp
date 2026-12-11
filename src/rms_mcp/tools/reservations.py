@@ -11,7 +11,9 @@ from rms_mcp.tools.common import Ctx, From, PropertyIds, RecordId, To, check_spa
 from rms_mcp.tools.query import DateField, Statuses, find, guest_names, window, with_status
 
 Dates = Annotated[DateField, Field(description="Which date the window applies to")]
-Offset = Annotated[int, Field(ge=0, description="Skip this many matching reservations (for paging)")]
+Offset = Annotated[
+    int, Field(ge=0, description="Skip this many matching reservations (for paging)")
+]
 Limit = Annotated[int, Field(ge=1, le=1000, description="Return at most this many reservations")]
 
 
@@ -26,7 +28,7 @@ async def search_reservations(  # noqa: PLR0913 - each argument is a separate fi
     offset: Offset = 0,
     limit: Limit = 200,
 ) -> TextContent:
-    """Find reservations whose arrive, depart, created, modified or cancelled date falls in a window.
+    """Find reservations by arrive, depart, created, modified or cancelled date.
 
     Returns a compact shape (ids, dates, status, area, category, rate, payment mode, source) and
     paging fields. ``statuses`` really filters, unlike RMS's own filter.
@@ -40,7 +42,13 @@ def _page(rows: list[dict[str, Any]], offset: int, limit: int, *, names: bool) -
     page = [reservation_view(r, guest_names=names) for r in rows[offset : offset + limit]]
     more = offset + limit < len(rows)
     nxt = offset + limit if more else None
-    return {"total": len(rows), "offset": offset, "returned": len(page), "next_offset": nxt, "reservations": page}
+    return {
+        "total": len(rows),
+        "offset": offset,
+        "returned": len(page),
+        "next_offset": nxt,
+        "reservations": page,
+    }
 
 
 async def get_reservation(ctx: Ctx, reservation_id: RecordId) -> TextContent:
@@ -54,7 +62,7 @@ async def get_reservation(ctx: Ctx, reservation_id: RecordId) -> TextContent:
 
 
 async def get_reservation_balance(ctx: Ctx, reservation_id: RecordId) -> TextContent:
-    """Return a reservation's balances and totals, with ``totalOwing`` (the sum of every balance)."""
+    """Return a reservation's balances and totals, with ``totalOwing``, the sum of every balance."""
     data = await get_json(ctx, f"reservations/{reservation_id}/actualAccount")
     if not isinstance(data, dict):
         msg = f"No account for reservation {reservation_id}"

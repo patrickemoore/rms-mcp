@@ -5,7 +5,9 @@ import httpx2
 HINTS = {
     400: "RMS rejected the request; check ids and dates",
     401: "the RMS credential or token was refused",
-    403: "the RMS agent may not use this endpoint, or the client is blocked after too many requests",
+    403: (
+        "the RMS agent may not use this endpoint, or the client is blocked after too many requests"
+    ),
     404: "nothing exists at that id",
     429: "RMS rate limit reached; wait a minute and retry with fewer calls",
 }
@@ -25,7 +27,9 @@ class TooManyRecordsError(RmsError):
 
     def __init__(self, cap: int) -> None:
         """Tell the model how to narrow the query."""
-        super().__init__(0, f"More than {cap} records match. Narrow the date window or pick one property.")
+        super().__init__(
+            0, f"More than {cap} records match. Narrow the date window or pick one property."
+        )
 
 
 class ReadOnlyError(RmsError):
