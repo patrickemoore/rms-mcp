@@ -27,7 +27,7 @@ body {margin: 0; width: 1280px; height: 640px; background: #EEF2F7; display: fle
   align-items: center} .bar i {width: 12px; height: 12px; border-radius: 6px; background: #CBD5E1}
 pre {margin: 0; padding: 20px 24px; font: 19px/1.5 "JetBrains Mono", Consolas, monospace}
 .call {color: #2563EB; font-weight: 600}
-</style></head><body><div class="words"><h1>rms-mcp</h1>
+</style></head><body><div class="words"><h1>RMS MCP</h1>
 <div class="tag">Ask your AI assistant about your RMS bookings.</div>
 <div class="note">Read-only MCP server for RMS Cloud</div></div>
 <div class="window"><div class="bar"><i></i><i></i><i></i></div><pre>BODY</pre></div>

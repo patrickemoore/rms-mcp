@@ -1,10 +1,10 @@
-# rms-mcp
+# RMS MCP
 
-![rms-mcp showing a balances_owing tool call and its reply](docs/hero.png)
+![RMS MCP showing a balances_owing tool call and its reply](docs/hero.png)
 
 <!-- mcp-name: io.github.patrickemoore/rms-mcp -->
 
-An [MCP](https://modelcontextprotocol.io) server that lets Claude, ChatGPT or any MCP client read
+RMS MCP is an [MCP](https://modelcontextprotocol.io) server that lets Claude, ChatGPT or any MCP client read
 data from [RMS Cloud](https://www.rmscloud.com), the hotel and accommodation property management
 system: reservations, arrivals and departures, who is in house, room-nights, rooms and balances owing.
 
@@ -17,7 +17,7 @@ down to an explicit list of fields before the model sees it.
 > **Status: 0.1.0, not yet released.** Every tool is tested against a fake RMS API built from RMS's
 > published spec, but nothing has been run against a real RMS account yet.
 
-## What you can ask
+## Usage
 
 - "Who's arriving at the beach property tomorrow, and which rooms are they in?"
 - "How many room-nights did we sell in March, by room type?"
@@ -74,7 +74,7 @@ behind your own sign-in (Google Workspace, Microsoft Entra, Cognito, Okta and ot
 [docs/remote.md](docs/remote.md). [docs/deploy.md](docs/deploy.md) sets that up on Google Cloud
 Run with a hard spending cap.
 
-## Check it works
+## Verification
 
 Ask Claude: **"Use RMS to list my properties."** It should call `list_properties` and name them.
 A wrong credential gives `RMS returned 401 (the RMS credential or token was refused)`.
@@ -86,7 +86,7 @@ npx @modelcontextprotocol/inspector -e RMS_CLIENT_ID=1234 -e RMS_CLIENT_PASSWORD
   -e RMS_AGENT_ID=5678 -e RMS_AGENT_PASSWORD=... uvx rms-mcp
 ```
 
-## Privacy and security
+## Security
 
 - Reservations come back as ids, dates, status, room, room type, rate, payment mode, source and
   segment. Guest email, phone, address, date of birth, ID documents, cards, notes and custom fields
@@ -107,7 +107,8 @@ More in [docs/privacy.md](docs/privacy.md).
 
 ## Disclaimer
 
-rms-mcp is an independent project, not affiliated with or endorsed by RMS Cloud. It is provided
-"as is" under the Apache-2.0 licence, without warranty. You are responsible for using it in line
-with RMS's terms and the privacy laws that apply to your guests' data. See
+RMS MCP is an independent project, not affiliated with or endorsed by RMS Cloud, Anthropic or
+OpenAI, and comes "as is" under the Apache-2.0 licence, without warranty. You are responsible for
+using it within RMS's terms and the laws that apply to you. The biggest risk is your guests'
+personal data: if you run it, you are responsible for who can reach it. See
 [docs/disclaimer.md](docs/disclaimer.md).
