@@ -2,16 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     tags: ["v*"]
-  pull_request:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   quality:
@@ -29,10 +28,19 @@ jobs:
       - run: uv run python scripts/check_size.py
       - run: uv run vulture
       - run: uv run deptry .
+      - run: uvx --from actionlint-py==1.7.12.25 actionlint
+      - run: uvx --from shellcheck-py==0.11.0.1 shellcheck scripts/*.sh
+      - run: uvx --from shfmt-py==4.3.0 shfmt -i 2 -ci -d scripts/*.sh
       - name: Commit policy
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: bash scripts/check_commits.sh "$BASE" HEAD
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="$BEFORE"
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            git fetch --no-tags origin main
+            base=$(git merge-base origin/main HEAD)
+          fi
+          bash scripts/check_commits.sh "$base" HEAD
 
   test:
     name: Tests (${{ matrix.os }}, ${{ matrix.python }})
@@ -48,7 +56,16 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: uv sync --locked
-      - run: uv run pytest --cov --cov-report=term-missing
+      - run: uv run pytest -m "not e2e" --cov --cov-report=term-missing
+
+  e2e:
+    name: End to end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run pytest -m e2e
 
   bundle:
     name: Bundle
@@ -94,13 +111,12 @@ jobs:
       - run: tofu validate
       - run: tofu test
       - run: tflint --init && tflint
-      - run: shellcheck ../scripts/put-secrets.sh ../scripts/gcp-bootstrap.sh
 
   # Branch protection and every release job depend on this one job. Add new checks to `needs`.
   checks:
     name: All checks
     if: always()
-    needs: [quality, test, bundle, container, infra]
+    needs: [quality, test, e2e, bundle, container, infra]
     runs-on: ubuntu-latest
     steps:
       - name: Every check passed
@@ -191,10 +207,25 @@ jobs:
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
+          load: true
+          tags: rms-mcp:release
+      - name: Smoke test before pushing
+        run: bash scripts/smoke_container.sh rms-mcp:release
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
           push: true
           tags: |
             ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
             ghcr.io/${{ github.repository }}:latest
+      - name: Prune untagged images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versions="users/${GITHUB_REPOSITORY_OWNER}/packages/container/rms-mcp/versions"
+          gh api "$versions?per_page=100" --jq '.[] | select(.metadata.container.tags == []) | .id' |
+            while read -r id; do gh api -X DELETE "$versions/$id"; done
 
   mcp-registry:
     name: Publish to MCP Registry
