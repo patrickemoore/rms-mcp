@@ -16,6 +16,7 @@ variables {
   oidc_issuer     = "https://issuer.example"
   oidc_client_id  = "client"
   allowed_emails  = ["a@example.com", "b@example.com"]
+  image           = "patrickemoore/rms-mcp@sha256:0000000000000000000000000000000000000000000000000000000000000000"
 }
 
 run "secrets_first" {
@@ -38,7 +39,6 @@ run "service_env" {
   command = plan
   variables {
     deploy_service = true
-    image          = "patrickemoore/rms-mcp@sha256:0000000000000000000000000000000000000000000000000000000000000000"
   }
   assert {
     condition     = google_cloud_run_v2_service.this[0].template[0].scaling[0].max_instance_count == 1
@@ -83,7 +83,6 @@ run "nobody_allowed_is_refused" {
   command = plan
   variables {
     deploy_service = true
-    image          = "patrickemoore/rms-mcp@sha256:0000000000000000000000000000000000000000000000000000000000000000"
     allowed_emails = []
   }
   expect_failures = [var.allowed_domains]
@@ -101,7 +100,6 @@ run "ids_must_be_numbers" {
   command = plan
   variables {
     deploy_service = true
-    image          = "patrickemoore/rms-mcp@sha256:0000000000000000000000000000000000000000000000000000000000000000"
     rms_agent_id   = "agent-7"
   }
   expect_failures = [var.rms_agent_id]
@@ -126,7 +124,6 @@ run "service_needs_settings" {
   command = plan
   variables {
     deploy_service = true
-    image          = "patrickemoore/rms-mcp@sha256:0000000000000000000000000000000000000000000000000000000000000000"
     oidc_client_id = ""
   }
   expect_failures = [var.oidc_client_id]
