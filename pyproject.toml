@@ -72,7 +72,7 @@ ignore = [
 "docs/**" = ["INP001"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["rms_mcp", "tests", "infra", "live_checks"]
+known-first-party = ["rms_mcp", "tests", "infra", "live_checks", "screenshot"]
 
 [tool.mypy]
 strict = true
@@ -114,11 +114,13 @@ ignore_names = [
     # stand-in tools registered by decorator in tests
     "echo",
     "boom",
+    # pytest hook
+    "pytest_collection_modifyitems",
 ]
 min_confidence = 60
 
 [tool.deptry]
-known_first_party = ["rms_mcp", "tests", "infra", "live_checks"]
+known_first_party = ["rms_mcp", "tests", "infra", "live_checks", "screenshot"]
 extend_exclude = ["infra/killswitch/main.py"]
 
 [tool.deptry.per_rule_ignores]

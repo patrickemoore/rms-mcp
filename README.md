@@ -1,10 +1,14 @@
 # rms-mcp
 
+![rms-mcp showing a balances_owing tool call and its reply](docs/hero.png)
+
 <!-- mcp-name: io.github.patrickemoore/rms-mcp -->
 
 An [MCP](https://modelcontextprotocol.io) server that lets Claude, ChatGPT or any MCP client read
 data from [RMS Cloud](https://www.rmscloud.com), the hotel and accommodation property management
 system: reservations, arrivals and departures, who is in house, room-nights, rooms and balances owing.
+
+![Architecture](docs/architecture.svg)
 
 It only reads. It sends `GET` requests and `POST` requests to RMS search endpoints, nothing else,
 so it cannot change a booking. Guest contact details never leave the server: every record is cut
@@ -13,8 +17,6 @@ down to an explicit list of fields before the model sees it.
 > **Status: 0.1.0, not yet released.** Every tool is tested against a fake RMS API built from RMS's
 > published spec, but nothing has been run against a real RMS account yet.
 
-<p align="center"><img src="docs/architecture.svg" alt="An MCP client talks to rms-mcp over stdio or HTTPS. rms-mcp holds one RMS credential and sends only GET and search requests to the RMS REST API. In remote mode it signs people in through your own sign-in provider." width="760"></p>
-
 ## What you can ask
 
 - "Who's arriving at the beach property tomorrow, and which rooms are they in?"
@@ -22,9 +24,28 @@ down to an explicit list of fields before the model sees it.
 - "Which guests leaving on Friday still owe money?"
 - "How many bookings came from each booking source last month?"
 
-There are 16 read-only tools: reservation search with a status filter that works, arrivals,
-departures, in house, room-nights, balances, properties, rooms, room types and the lookup tables,
-plus `search`/`fetch` for ChatGPT. Details in [docs/tools.md](docs/tools.md).
+## Tools
+
+| Tool | Returns | Read-only |
+| --- | --- | --- |
+| `list_properties` | properties with ids, codes and time zones | yes |
+| `list_areas` | rooms, sites or units with category, clean status and capacity | yes |
+| `list_categories` | room, site or unit types with how many areas each has | yes |
+| `list_payment_modes` | payment modes by id, code and description | yes |
+| `list_market_segments` | market segments | yes |
+| `list_booking_sources` | booking sources (direct, OTA, phone) | yes |
+| `search_reservations` | reservations by arrive, depart, created, modified or cancelled date | yes |
+| `get_reservation` | one reservation | yes |
+| `get_reservation_balance` | one reservation's balances and total owing | yes |
+| `arrivals` | reservations arriving on a day | yes |
+| `departures` | reservations departing on a day | yes |
+| `in_house` | reservations staying on a night | yes |
+| `room_nights` | room-nights sold in a date range | yes |
+| `balances_owing` | balances for up to 50 reservations, largest first, with a total | yes |
+| `search` | properties, room types, rooms or a reservation (for ChatGPT) | yes |
+| `fetch` | the record behind a `search` result | yes |
+
+Arguments and RMS calls for each are in [docs/tools.md](docs/tools.md).
 
 ## Setup
 
@@ -83,16 +104,6 @@ More in [docs/privacy.md](docs/privacy.md).
 [Setup](docs/setup.md) · [Tools](docs/tools.md) · [Privacy](docs/privacy.md) ·
 [Remote mode](docs/remote.md) · [Cloud Run deployment](docs/deploy.md) · [Cost](docs/cost.md) ·
 [Design decisions](docs/decisions.md) · [Development](docs/development.md)
-
-## Development
-
-```sh
-uv sync
-uv run pytest --cov      # unit and end-to-end tests, 90% branch coverage gate
-```
-
-CI runs strict lint, types, size limits, dead-code and dependency checks, and the tests on Linux,
-macOS and Windows. See [docs/development.md](docs/development.md).
 
 ## Disclaimer
 
