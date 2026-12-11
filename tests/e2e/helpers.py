@@ -1,4 +1,4 @@
-"""Run the fake RMS as a real HTTP server in a child process, and start the installed server against it."""
+"""Run the fake RMS as a real HTTP server in a child process; start the installed server on it."""
 
 import json
 import os
@@ -41,7 +41,7 @@ def _wait_for(port: int, proc: subprocess.Popen[bytes]) -> None:
 def serve(
     args: list[str], port: int, env: dict[str, str] | None = None, stdout: IO[bytes] | None = None
 ) -> Iterator[str]:
-    """Run ``python -m <args>`` until it listens on ``port``; yield its origin; stop it afterwards."""
+    """Run ``python -m <args>`` until it listens on ``port``; yield its origin, then stop it."""
     proc = subprocess.Popen([sys.executable, "-m", *args], cwd=ROOT, env=env, stdout=stdout)  # noqa: S603
     try:
         _wait_for(port, proc)

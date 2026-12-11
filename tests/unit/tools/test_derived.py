@@ -28,7 +28,9 @@ async def test_in_house(mcp_client: Client) -> None:
 
 
 async def test_room_nights_clip_and_exclude(mcp_client: Client) -> None:
-    got = await call(mcp_client, "room_nights", {"from_date": "2026-03-02", "to_date": "2026-03-03"})
+    got = await call(
+        mcp_client, "room_nights", {"from_date": "2026-03-02", "to_date": "2026-03-03"}
+    )
     # 1: nights of 2nd and 3rd; 2: night of 3rd; 4: long stay, both nights. 3, 5, 6 excluded.
     assert (got["room_nights"], got["reservations"]) == (5, 3)
     assert got["by_status"] == {"Confirmed": 2, "Arrived": 3}

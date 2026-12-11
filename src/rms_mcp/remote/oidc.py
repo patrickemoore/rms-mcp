@@ -1,4 +1,4 @@
-"""The server's own OIDC client: authorization code flow with PKCE against the operator's provider."""
+"""The server's own OIDC client: code flow with PKCE against the operator's provider."""
 
 from typing import Any
 from urllib.parse import urlencode, urlsplit
@@ -20,7 +20,9 @@ def _secure(url: str) -> bool:
 class OIDCClient:
     """Discovers the provider, builds sign-in URLs and swaps codes for a verified identity."""
 
-    def __init__(self, settings: RemoteSettings, transport: httpx2.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self, settings: RemoteSettings, transport: httpx2.AsyncBaseTransport | None = None
+    ) -> None:
         """``transport`` is for tests."""
         self._settings, self._transport = settings, transport
         self._metadata: dict[str, Any] | None = None
@@ -37,24 +39,30 @@ class OIDCClient:
         """Swap the provider's code for tokens and return who signed in."""
         s = self._settings
         form = {"grant_type": "authorization_code", "code": code, "redirect_uri": s.callback_url}
-        form |= {"code_verifier": verifier, "client_id": s.client_id, "client_secret": s.client_secret}
+        form |= {
+            "code_verifier": verifier,
+            "client_id": s.client_id,
+            "client_secret": s.client_secret,
+        }
         data = await self._json("POST", await self._endpoint("token_endpoint"), data=form)
-        if not isinstance(data.get("id_token"), str):
-            msg = "the provider's token response had no id_token; is 'openid' in OIDC_SCOPES?"
-            raise SignInError(msg)
-        claims = payload(data["id_token"])
-        return identity(claims, issuer=s.issuer, client_id=s.client_id, nonce=nonce, verified=s.require_verified_email)
+        claims = payload(_id_token(data))
+        checks = {"issuer": s.issuer, "client_id": s.client_id, "nonce": nonce}
+        return identity(claims, verified=s.require_verified_email, **checks)
 
     async def _endpoint(self, name: str) -> str:
         if self._metadata is None:
-            self._metadata = await self._json("GET", f"{self._settings.issuer}/.well-known/openid-configuration")
+            self._metadata = await self._json(
+                "GET", f"{self._settings.issuer}/.well-known/openid-configuration"
+            )
         url = self._metadata.get(name)
         if not isinstance(url, str) or not _secure(url):
             msg = f"the provider's discovery document has no HTTPS (or loopback) {name}"
             raise SignInError(msg)
         return url
 
-    async def _json(self, method: str, url: str, data: dict[str, str] | None = None) -> dict[str, Any]:
+    async def _json(
+        self, method: str, url: str, data: dict[str, str] | None = None
+    ) -> dict[str, Any]:
         async with httpx2.AsyncClient(transport=self._transport, timeout=30.0) as http:
             response = await http.request(method, url, data=data)
         if response.is_error:
@@ -65,3 +73,11 @@ class OIDCClient:
             msg = f"the provider's answer at {url} was not a JSON object"
             raise SignInError(msg)
         return body
+
+
+def _id_token(data: dict[str, Any]) -> str:
+    token = data.get("id_token")
+    if not isinstance(token, str):
+        msg = "the provider's token response had no id_token; is 'openid' in OIDC_SCOPES?"
+        raise SignInError(msg)
+    return token

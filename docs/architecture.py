@@ -1,98 +1,91 @@
-"""Draw docs/architecture.svg by hand (uv run python docs/architecture.py): fixed grid, white card."""
+"""Draw docs/architecture.svg and its 2x PNG (needs Node with Playwright) in the house format."""
 
-import base64
+import re
 from pathlib import Path
 
+from screenshot import screenshot
+
 HERE = Path(__file__).parent
-ICON, W, H = 64, 760, 318
-ROW, SUB = 84, 238  # icon centre lines for the main row and the support row
-COLS = (150, 400, 650)  # icon centre x for client, server, RMS
-SPLIT = 110  # support icons sit this far left and right of the server
-INK, MUTED, LINE = "#1f2937", "#6b7280", "#9ca3af"
-CLOUD = "M18 50a14 14 0 0 1 2-27.8A20 20 0 0 1 58 18a16 16 0 0 1 -2 32z"  # 64x64 generic cloud
-PERSON = "M32 8a11 11 0 1 0 0 22a11 11 0 1 0 0-22zM12 56c0-12 9-20 20-20s20 8 20 20z"
-KEY = "M6 32a12 12 0 1 0 24 0a12 12 0 1 0-24 0zM14 32a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM30 29h28v13h-5v-7h-4v5h-5v-5h-14z"
+W, H, ICON = 1200, 420, 64
+COL = (270, 490, 710, 930)  # 220 px apart
+ROW = (120, 290)  # 170 px apart
+INK, ACCENT, MUTED, GROUP, BORDER = "#1B1F2A", "#2563EB", "#64748B", "#CBD5E1", "#E2E8F0"
+FONT = "Inter, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif"
+Point = tuple[int, int]
+HEAD = '<marker id="{}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"'
+HEAD += ' orient="auto"><path d="M0 0L10 5L0 10z" fill="{}"/></marker>'
+HEADS = f"<defs>{HEAD.format('a', ACCENT)}{HEAD.format('m', MUTED)}</defs>"
+NODES = (  # icon file, colour, column, row, label, tech
+    ("user", INK, 0, 0, "Staff", "asks in plain words"),
+    ("bot", INK, 1, 0, "AI client", "Claude or ChatGPT"),
+    ("python", "#3776AB", 2, 0, "rms-mcp", "stdio or HTTPS"),
+    ("hotel", INK, 3, 0, "RMS REST API", "GET and search only"),
+    ("shield-check", INK, 2, 1, "Your sign-in", "OIDC, remote mode"),
+)
 
 
-def png(name: str, cx: int, cy: int) -> str:
-    """Inline a PNG icon centred on (cx, cy)."""
-    data = base64.b64encode((HERE / "icons" / f"{name}.png").read_bytes()).decode()
-    x, y = cx - ICON // 2, cy - ICON // 2
-    return f'<image x="{x}" y="{y}" width="{ICON}" height="{ICON}" href="data:image/png;base64,{data}"/>'
+def icon(name: str, colour: str, cx: int, cy: int) -> str:
+    """Inline a 24 px source icon, scaled to 64 px and centred on (cx, cy)."""
+    source = (HERE / "icons" / f"{name}.svg").read_text(encoding="utf-8")
+    body = re.search(r"<svg[^>]*>(.*)</svg>", source, re.DOTALL)
+    inner = re.sub(r"<title>.*?</title>", "", body.group(1) if body else "")
+    if 'fill="none"' in source:  # Lucide outline icon
+        paint = f'fill="none" stroke="{colour}" stroke-width="1.5" stroke-linecap="round"'
+        paint += ' stroke-linejoin="round"'
+    else:  # Simple Icons brand mark
+        paint = f'fill="{colour}"'
+    move = f"translate({cx - ICON // 2} {cy - ICON // 2}) scale({ICON / 24})"
+    return f'<g transform="{move}" color="{colour}" {paint}>{inner.strip()}</g>'
 
 
-def path(d: str, cx: int, cy: int, *, fill: str) -> str:
-    """Place a 64x64 vector icon centred on (cx, cy)."""
-    x, y = cx - ICON // 2, cy - ICON // 2
-    style = f'fill="{fill}" stroke="{INK}" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"'
-    return f'<path transform="translate({x} {y})" d="{d}" {style}/>'
+def text(words: str, at: Point, *, size: int, colour: str, weight: int = 400) -> str:
+    """Text centred on ``at`` x with its baseline at ``at`` y."""
+    x, y = at
+    style = f'font-size="{size}" font-weight="{weight}" fill="{colour}" text-anchor="middle"'
+    return f'<text x="{x}" y="{y}" {style}>{words}</text>'
 
 
-def label(text: str, cx: int, cy: int, *, size: int = 15, colour: str = INK) -> str:
-    """Centred text."""
-    return f'<text x="{cx}" y="{cy}" font-size="{size}" fill="{colour}" text-anchor="middle">{text}</text>'
+def node(spec: tuple[str, str, int, int, str, str]) -> str:
+    """Icon, name under it, and the tech in muted type."""
+    name, colour, col, row, label, tech = spec
+    cx, cy = COL[col], ROW[row]
+    under = cy + ICON // 2 + 12
+    name_line = text(label, (cx, under + 13), size=14, colour=INK, weight=600)
+    return (
+        icon(name, colour, cx, cy) + name_line + text(tech, (cx, under + 31), size=12, colour=MUTED)
+    )
 
 
-def arrow(x1: int, x2: int, caption: str) -> str:
-    """Horizontal arrow between two icons on the main row, captioned above."""
-    line = f'<line x1="{x1}" y1="{ROW}" x2="{x2}" y2="{ROW}" stroke="{LINE}" stroke-width="2" marker-end="url(#a)"/>'
-    return line + label(caption, (x1 + x2) // 2, ROW - 12, size=13, colour=MUTED)
-
-
-def nodes() -> list[str]:
-    """Icons and their labels."""
-    client, server, rms = COLS
-    gap = ICON // 2 + 22
-    return [
-        png("client", client, ROW),
-        label("MCP client", client, ROW + gap),
-        label("Claude, ChatGPT, …", client, ROW + gap + 18, size=12, colour=MUTED),
-        png("python", server, ROW),
-        label("rms-mcp", server, ROW + gap),
-        label("your computer or cloud", server, ROW + gap + 18, size=12, colour=MUTED),
-        path(CLOUD, rms, ROW, fill="#e0f2fe"),
-        label("RMS REST API", rms, ROW + gap),
-        label("restapiNN.rmscloud.com", rms, ROW + gap + 18, size=12, colour=MUTED),
-        *support(server - SPLIT, KEY, "#fef3c7", ("RMS credential", "one per organisation")),
-        *support(server + SPLIT, PERSON, "#ede9fe", ("Your sign-in provider", "remote mode only")),
-    ]
-
-
-def support(cx: int, icon: str, fill: str, text: tuple[str, str]) -> list[str]:
-    """Draw a support icon on the lower row with a two-line label under it."""
-    under = SUB + ICON // 2 + 20
-    return [
-        path(icon, cx, SUB, fill=fill),
-        label(text[0], cx, under, size=13),
-        label(text[1], cx, under + 17, size=12, colour=MUTED),
-    ]
-
-
-def connectors() -> list[str]:
-    """Arrows on the main row and the tree line down to the support row."""
-    client, server, rms = COLS
-    pad = ICON // 2 + 14
-    top, bar = ROW + ICON // 2 + 52, SUB - ICON // 2 - 22
-    left, right = server - SPLIT, server + SPLIT
-    tree = f"M{server} {top} V{bar} M{left} {SUB - ICON // 2 - 8} V{bar} H{right} V{SUB - ICON // 2 - 8}"
-    return [
-        arrow(client + pad, server - pad, "stdio or HTTPS"),
-        arrow(server + pad, rms - pad, "GET and search only"),
-        f'<path d="{tree}" fill="none" stroke="{LINE}" stroke-width="2"/>',
-    ]
+def arrow(start: Point, end: Point, colour: str, caption: str = "") -> str:
+    """Straight 2 px connector with a small filled head, caption above on white."""
+    (x1, y1), (x2, y2) = start, end
+    marker = "a" if colour == ACCENT else "m"
+    line = f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{colour}" stroke-width="2"'
+    line += f' marker-end="url(#{marker})"/>'
+    if not caption:
+        return line
+    mid, wide = (x1 + x2) // 2, len(caption) * 7 + 8
+    box = f'<rect x="{mid - wide // 2}" y="{y1 - 24}" width="{wide}" height="16" fill="#FFFFFF"/>'
+    return line + box + text(caption, (mid, y1 - 12), size=12, colour=MUTED)
 
 
 def svg() -> str:
-    """Return the whole drawing on a white rounded card."""
-    head = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        'font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">'
-        '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" '
-        f'orient="auto"><path d="M0 0L10 5L0 10z" fill="{LINE}"/></marker></defs>'
-        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="#fff" stroke="#e5e7eb"/>'
-    )
-    return head + "".join(connectors() + nodes()) + "</svg>\n"
+    """Return the whole diagram."""
+    gap = ICON // 2 + 10
+    main = enumerate(("", "MCP", "HTTPS"))
+    links = [arrow((COL[i] + gap, ROW[0]), (COL[i + 1] - gap, ROW[0]), ACCENT, c) for i, c in main]
+    links.append(arrow((COL[2], ROW[0] + 88), (COL[2], ROW[1] - gap), MUTED))
+    group = f'<rect x="850" y="48" width="160" height="168" rx="12" fill="none" stroke="{GROUP}"'
+    group += ' stroke-width="1.5" stroke-dasharray="6 4"/>'
+    group += f'<text x="862" y="68" font-size="12" fill="{MUTED}">RMS CLOUD</text>'
+    card = f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="16" fill="#FFFFFF"'
+    card += f' stroke="{BORDER}"/>'
+    body = card + group + "".join(links) + "".join(node(n) for n in NODES)
+    head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
+    head += f'viewBox="0 0 {W} {H}" font-family="{FONT}">'
+    return f"{head}{HEADS}{body}</svg>\n"
 
 
 if __name__ == "__main__":
     (HERE / "architecture.svg").write_text(svg(), encoding="utf-8")
+    screenshot(HERE / "architecture.svg", HERE / "architecture.png", (W, H))

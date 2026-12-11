@@ -53,12 +53,18 @@ Homepage = "https://github.com/patrickemoore/rms-mcp"
 Issues = "https://github.com/patrickemoore/rms-mcp/issues"
 
 [tool.ruff]
-line-length = 120
+line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
 select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "CPY001"]
+ignore = [
+    "D203",  # conflicts with D211 (no blank line before a class docstring)
+    "D213",  # conflicts with D212 (summary on the first docstring line)
+    "COM812",  # conflicts with the formatter
+    "ISC001",  # conflicts with the formatter
+    "CPY001",  # no per-file copyright headers; LICENSE covers the repository
+]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "EM101", "D", "PLR2004", "ANN401", "INP001", "SLF001"]
@@ -66,7 +72,7 @@ ignore = ["D203", "D213", "COM812", "ISC001", "CPY001"]
 "docs/**" = ["INP001"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["rms_mcp", "tests", "infra", "live_checks"]
+known-first-party = ["rms_mcp", "tests", "infra", "live_checks", "screenshot"]
 
 [tool.mypy]
 strict = true
@@ -76,6 +82,7 @@ exclude = ["infra/killswitch/main\\.py"]
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers"
+markers = ["e2e: runs the installed server as a real process (own CI job)"]
 testpaths = ["tests"]
 
 [tool.coverage.run]
@@ -107,11 +114,13 @@ ignore_names = [
     # stand-in tools registered by decorator in tests
     "echo",
     "boom",
+    # pytest hook
+    "pytest_collection_modifyitems",
 ]
 min_confidence = 60
 
 [tool.deptry]
-known_first_party = ["rms_mcp", "tests", "infra", "live_checks"]
+known_first_party = ["rms_mcp", "tests", "infra", "live_checks", "screenshot"]
 extend_exclude = ["infra/killswitch/main.py"]
 
 [tool.deptry.per_rule_ignores]

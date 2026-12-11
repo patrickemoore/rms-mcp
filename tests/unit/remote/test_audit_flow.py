@@ -25,13 +25,19 @@ def test_failing_tool_is_still_logged(idp: FakeIdP, audit_lines: list[dict[str, 
     with remote_client(idp) as client:
         _, tokens = sign_in(client, idp)
         call_tool(client, tokens["access_token"], "boom")
-    calls = [(line["tool"], line["outcome"]) for line in audit_lines if line["audit"] == "tool_call"]
+    calls = [
+        (line["tool"], line["outcome"]) for line in audit_lines if line["audit"] == "tool_call"
+    ]
     assert calls == [("boom", "error")]
 
 
-def test_sign_ins_are_logged_allowed_and_denied(idp: FakeIdP, audit_lines: list[dict[str, Any]]) -> None:
+def test_sign_ins_are_logged_allowed_and_denied(
+    idp: FakeIdP, audit_lines: list[dict[str, Any]]
+) -> None:
     with remote_client(idp) as client:
         sign_in(client, idp)
         come_back(client, idp, "eve@elsewhere.test")
-    outcomes = [(line["outcome"], line.get("user")) for line in audit_lines if line["audit"] == "sign_in"]
+    outcomes = [
+        (line["outcome"], line.get("user")) for line in audit_lines if line["audit"] == "sign_in"
+    ]
     assert outcomes == [("allowed", "ann@example.com"), ("denied", "eve@elsewhere.test")]

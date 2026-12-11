@@ -16,12 +16,16 @@ NAME = "rms-mcp"
 INSTRUCTIONS = """\
 Read-only access to one RMS Cloud (hotel and accommodation property management) account.
 Dates are YYYY-MM-DD in property local time. There is no hidden "today": always pass explicit dates.
-Start with list_properties to learn property ids. Areas are rooms, sites or units; categories are their types.
-Reservations come back in a compact shape; payment modes, booking sources and market segments are ids
+Start with list_properties to learn property ids.
+Areas are rooms, sites or units; categories are their types.
+Reservations come back in a compact shape; payment modes, booking sources and market segments
+are ids
 you can name with the matching list_ tool. Guest contact details are never available.
 Statuses include Arrived, Departed, Confirmed, Cancelled, NoShow and Pending.
-Balances are not on a reservation: use get_reservation_balance or balances_owing (totalOwing sums every balance).
-Room-nights clip each stay to the period. Occupancy % and revenue are not available from this server.
+Balances are not on a reservation: use get_reservation_balance or balances_owing
+(totalOwing sums every balance).
+Room-nights clip each stay to the period.
+Occupancy % and revenue are not available from this server.
 If a query matches too many reservations, narrow the date window or pick one property.
 Tools return compact JSON; summarise it for the user rather than repeating it.
 """
@@ -37,7 +41,11 @@ def instructions(extra_file: str | None) -> str:
     return f"{INSTRUCTIONS}\nNotes from this server's operator:\n{notes}\n"
 
 
-def build_server(make_client: ClientFactory, notes_file: str | None = None, **auth: Any) -> MCPServer[RmsClient]:  # noqa: ANN401
+def build_server(
+    make_client: ClientFactory,
+    notes_file: str | None = None,
+    **auth: Any,  # noqa: ANN401
+) -> MCPServer[RmsClient]:
     """Create a server whose tools share one ``RmsClient`` per run; ``auth`` is for remote mode."""
     server: MCPServer[RmsClient] = MCPServer(
         name=NAME,
@@ -51,7 +59,9 @@ def build_server(make_client: ClientFactory, notes_file: str | None = None, **au
     return server
 
 
-def _lifespan(make_client: ClientFactory) -> Callable[[MCPServer[Any]], AbstractAsyncContextManager[RmsClient]]:
+def _lifespan(
+    make_client: ClientFactory,
+) -> Callable[[MCPServer[Any]], AbstractAsyncContextManager[RmsClient]]:
     @asynccontextmanager
     async def lifespan(_: MCPServer[Any]) -> AsyncIterator[RmsClient]:
         async with make_client() as client:

@@ -4,20 +4,43 @@ import pytest
 
 from rms_mcp.config import REGIONS, ConfigError, load_settings
 
-BASE = {"RMS_CLIENT_ID": "7", "RMS_CLIENT_PASSWORD": "cp", "RMS_AGENT_ID": "9", "RMS_AGENT_PASSWORD": "ap"}
+BASE = {
+    "RMS_CLIENT_ID": "7",
+    "RMS_CLIENT_PASSWORD": "cp",
+    "RMS_AGENT_ID": "9",
+    "RMS_AGENT_PASSWORD": "ap",
+}
 
 
 def test_defaults() -> None:
     s = load_settings(BASE)
-    assert (s.client_id, s.agent_id, s.module_type, s.region_url) == (7, 9, "datawarehouse", REGIONS["au"])
+    assert (s.client_id, s.agent_id, s.module_type, s.region_url) == (
+        7,
+        9,
+        "datawarehouse",
+        REGIONS["au"],
+    )
     assert (s.base_url, s.guest_names, s.training, s.max_records) == (None, False, False, 5000)
 
 
 def test_options() -> None:
-    env = BASE | {"RMS_REGION": "EU", "RMS_BASE_URL": "https://h.test/", "RMS_SHOW_GUEST_NAME": "true"}
-    env |= {"RMS_USE_TRAINING_DATABASE": "yes", "RMS_MAX_RECORDS": "50", "RMS_INSTRUCTIONS_FILE": "n.md"}
+    env = BASE | {
+        "RMS_REGION": "EU",
+        "RMS_BASE_URL": "https://h.test/",
+        "RMS_SHOW_GUEST_NAME": "true",
+    }
+    env |= {
+        "RMS_USE_TRAINING_DATABASE": "yes",
+        "RMS_MAX_RECORDS": "50",
+        "RMS_INSTRUCTIONS_FILE": "n.md",
+    }
     s = load_settings(env)
-    assert (s.region_url, s.base_url, s.guest_names, s.training) == (REGIONS["eu"], "https://h.test", True, True)
+    assert (s.region_url, s.base_url, s.guest_names, s.training) == (
+        REGIONS["eu"],
+        "https://h.test",
+        True,
+        True,
+    )
     assert (s.max_records, s.instructions_file) == (50, "n.md")
 
 

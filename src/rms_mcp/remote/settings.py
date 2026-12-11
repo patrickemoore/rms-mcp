@@ -11,6 +11,7 @@ from typing import Any
 
 from rms_mcp.config import ConfigError
 
+NO_ALLOWLIST = "remote mode needs ALLOWED_EMAILS or ALLOWED_DOMAINS (comma separated)"
 REQUIRED = ("PUBLIC_URL", "OIDC_ISSUER", "OIDC_CLIENT_ID", "OIDC_CLIENT_SECRET", "SEAL_KEY")
 
 
@@ -53,8 +54,7 @@ def load_remote_settings(env: dict[str, str] | None = None) -> RemoteSettings:
         raise RemoteConfigError(msg)
     emails, domains = _set(values, "ALLOWED_EMAILS"), _set(values, "ALLOWED_DOMAINS")
     if not emails and not domains:
-        msg = "remote mode needs ALLOWED_EMAILS or ALLOWED_DOMAINS (comma separated); nobody could sign in"
-        raise RemoteConfigError(msg)
+        raise RemoteConfigError(NO_ALLOWLIST)
     return RemoteSettings(
         public_url=values["PUBLIC_URL"].rstrip("/"),
         issuer=values["OIDC_ISSUER"].rstrip("/"),
@@ -65,18 +65,21 @@ def load_remote_settings(env: dict[str, str] | None = None) -> RemoteSettings:
     )
 
 
-def _options(values: dict[str, str], emails: frozenset[str], domains: frozenset[str]) -> dict[str, Any]:
+def _options(
+    values: dict[str, str], emails: frozenset[str], domains: frozenset[str]
+) -> dict[str, Any]:
     return {
         "allowed_emails": emails,
         "allowed_domains": domains,
         "scopes": values.get("OIDC_SCOPES") or "openid email",
-        "require_verified_email": values.get("OIDC_REQUIRE_VERIFIED_EMAIL", "true").lower() != "false",
+        "require_verified_email": values.get("OIDC_REQUIRE_VERIFIED_EMAIL", "").lower() != "false",
         "session_days": _days(values.get("SESSION_DAYS", "7")),
     }
 
 
 def _set(values: dict[str, str], name: str) -> frozenset[str]:
-    return frozenset(item.strip().lower().lstrip("@") for item in values.get(name, "").split(",") if item.strip())
+    items = values.get(name, "").split(",")
+    return frozenset(item.strip().lower().lstrip("@") for item in items if item.strip())
 
 
 def _days(raw: str) -> int:

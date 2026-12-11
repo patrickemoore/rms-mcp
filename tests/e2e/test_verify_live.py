@@ -1,4 +1,4 @@
-"""The live verification script, run against the fake RMS so it is known to work before a real check."""
+"""The live verification script, run against the fake RMS so it works before a real check."""
 
 import os
 import subprocess
@@ -17,9 +17,12 @@ def origin() -> Iterator[str]:
 
 
 def _run(origin: str, **extra: str) -> subprocess.CompletedProcess[str]:
-    env = {**os.environ, **stdio_params(RMS_BASE_URL=origin).env, "RMS_VERIFY_DAY": "2026-03-04", **extra}  # type: ignore[dict-item]
+    params = stdio_params(RMS_BASE_URL=origin).env or {}
+    env = {**os.environ, **params, "RMS_VERIFY_DAY": "2026-03-04", **extra}
     script = ROOT / "scripts" / "verify_live.py"
-    return subprocess.run([sys.executable, str(script)], env=env, capture_output=True, text=True, check=False)  # noqa: S603
+    return subprocess.run(  # noqa: S603
+        [sys.executable, str(script)], env=env, capture_output=True, text=True, check=False
+    )
 
 
 def test_every_tool_passes_against_the_fake(origin: str) -> None:

@@ -15,7 +15,10 @@ from rms_mcp.tools.query import DateField, find, guest_names, staying, window
 MAX_ACCOUNTS = 50
 PARALLEL = 4  # stays well inside RMS's /reservations* rate limit
 WithCancelled = Annotated[bool, Field(description="Also list cancelled and no-show reservations")]
-Ids = Annotated[list[int], Field(min_length=1, max_length=MAX_ACCOUNTS, description="Reservation ids (at most 50)")]
+Ids = Annotated[
+    list[int],
+    Field(min_length=1, max_length=MAX_ACCOUNTS, description="Reservation ids (at most 50)"),
+]
 
 
 async def arrivals(
@@ -32,12 +35,18 @@ async def departures(
     return await _on_day(ctx, "depart", day, property_ids, with_cancelled=with_cancelled)
 
 
-async def _on_day(ctx: Ctx, kind: DateField, day: date, ids: list[int] | None, *, with_cancelled: bool) -> TextContent:
+async def _on_day(
+    ctx: Ctx, kind: DateField, day: date, ids: list[int] | None, *, with_cancelled: bool
+) -> TextContent:
     rows = await find(ctx, window(kind, day, day, ids))
     rows = rows if with_cancelled else staying(rows)
     names = guest_names(ctx)
     return reply(
-        {"date": day, "count": len(rows), "reservations": [reservation_view(r, guest_names=names) for r in rows]}
+        {
+            "date": day,
+            "count": len(rows),
+            "reservations": [reservation_view(r, guest_names=names) for r in rows],
+        }
     )
 
 
@@ -59,10 +68,9 @@ async def _accounts(ctx: Ctx, reservation_ids: list[int]) -> dict[int, dict[str,
     async def one(rid: int) -> None:
         async with limiter:
             try:
-                data = await get_json(ctx, f"reservations/{rid}/actualAccount")
+                found[rid] = _view(rid, await get_json(ctx, f"reservations/{rid}/actualAccount"))
             except ToolError as exc:
-                data = f"reservation {rid}: {exc}"
-        found[rid] = account_view(data) | {"reservationId": rid} if isinstance(data, dict) else str(data)
+                found[rid] = f"reservation {rid}: {exc}"
 
     async with anyio.create_task_group() as group:
         for rid in dict.fromkeys(reservation_ids):
@@ -70,3 +78,7 @@ async def _accounts(ctx: Ctx, reservation_ids: list[int]) -> dict[int, dict[str,
     if failed := [v for v in found.values() if isinstance(v, str)]:
         raise ToolError("; ".join(failed))
     return {k: v for k, v in found.items() if isinstance(v, dict)}
+
+
+def _view(rid: int, data: object) -> dict[str, Any] | str:
+    return account_view(data) | {"reservationId": rid} if isinstance(data, dict) else str(data)

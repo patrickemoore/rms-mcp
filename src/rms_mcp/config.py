@@ -1,4 +1,4 @@
-"""Settings read from the environment. Everything specific to one business lives here, not in code."""
+"""Settings read from the environment. Anything business-specific lives here."""
 
 import os
 from collections.abc import Mapping
@@ -13,6 +13,7 @@ REGIONS = {
 }
 REQUIRED = ("RMS_CLIENT_ID", "RMS_CLIENT_PASSWORD", "RMS_AGENT_ID", "RMS_AGENT_PASSWORD")
 TRUE = {"1", "true", "yes", "on"}
+ISSUED_BY = "The RMS customer issues these with the REST API agent credentials."
 
 
 class ConfigError(Exception):
@@ -37,14 +38,17 @@ class Settings:
 
     def __repr__(self) -> str:
         """Hide passwords so they never land in logs."""
-        return f"Settings(client_id={self.client_id}, agent_id={self.agent_id}, base_url={self.base_url!r})"
+        return (
+            f"Settings(client_id={self.client_id}, agent_id={self.agent_id}, "
+            f"base_url={self.base_url!r})"
+        )
 
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     """Build settings from ``RMS_*`` environment variables (see docs/setup.md)."""
     values = os.environ if env is None else env
     if missing := [name for name in REQUIRED if not values.get(name, "").strip()]:
-        msg = f"{', '.join(missing)} not set. The RMS customer issues these with the REST API agent credentials."
+        msg = f"{', '.join(missing)} not set. {ISSUED_BY}"
         raise ConfigError(msg)
     return Settings(
         client_id=_int(values, "RMS_CLIENT_ID"),

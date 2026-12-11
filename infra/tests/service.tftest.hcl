@@ -16,6 +16,7 @@ variables {
   oidc_issuer     = "https://issuer.example"
   oidc_client_id  = "client"
   allowed_emails  = ["a@example.com", "b@example.com"]
+  image           = "patrickemoore/rms-mcp@sha256:0000000000000000000000000000000000000000000000000000000000000000"
 }
 
 run "secrets_first" {

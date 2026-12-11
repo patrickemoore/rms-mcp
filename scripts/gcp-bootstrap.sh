@@ -50,7 +50,7 @@ printf 'terraform {\n  backend "gcs" {\n    bucket = "%s"\n  }\n}\n' "$bucket" >
 
 if ! command -v tofu >/dev/null; then
   version=1.10.7
-  curl -fsSL -o /tmp/tofu.zip \
+  curl --fail --silent --show-error --location -o /tmp/tofu.zip \
     "https://github.com/opentofu/opentofu/releases/download/v$version/tofu_${version}_linux_amd64.zip"
   mkdir -p "$HOME/.local/bin" && unzip -oq /tmp/tofu.zip tofu -d "$HOME/.local/bin"
   export PATH="$HOME/.local/bin:$PATH"

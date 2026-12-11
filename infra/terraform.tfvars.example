@@ -15,7 +15,8 @@ allowed_emails = ["you@example.com"]
 # show_guest_name       = true
 # operator_instructions = file("instructions.md")
 
-# Set to true after every secret has a value.
+# Set both after every secret has a value. The image goes by digest, never by tag.
+# image          = "patrickemoore/rms-mcp@sha256:..."
 deploy_service = false
 
 # The budget must use the billing account's currency, e.g. CHF 0.8 for roughly USD 1.

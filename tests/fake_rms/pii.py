@@ -58,8 +58,13 @@ ACCOUNT: dict[str, Any] = {
     "discountReason": _p("discount reason"),
     "upgradeReason": _p("upgrade reason"),
     "taxExemption": _p("tax exemption number"),
-    "transactions": [{"description": _p("room service"), "cardReference": _p("card-ref"), "amount": 12.5}],
+    "transactions": [
+        {"description": _p("room service"), "cardReference": _p("card-ref"), "amount": 12.5}
+    ],
 }
 
 # Lookup fields that could carry contact details.
-LOOKUP: dict[str, Any] = {"contactEmail": _p("ops@example.invalid"), "contactPhone": _p("+61 3 0000 0000")}
+LOOKUP: dict[str, Any] = {
+    "contactEmail": _p("ops@example.invalid"),
+    "contactPhone": _p("+61 3 0000 0000"),
+}

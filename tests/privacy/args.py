@@ -1,4 +1,4 @@
-"""Pick arguments for any tool from its input schema, aimed at records full of planted personal data.
+"""Pick arguments for any tool from its input schema, aimed at records full of planted PII.
 
 Filling arguments from the schema keeps the leak suite honest as tools are added or renamed: a new
 tool is exercised without anyone remembering to add it here.
@@ -33,14 +33,18 @@ def _value(name: str, schema: dict[str, Any]) -> Any:
     if "propert" in name:
         return 1
     if "reservation" in name or name == "id":
-        return str(RESERVATIONS[0]) if "string" in kinds and "integer" not in kinds else RESERVATIONS[0]
+        return (
+            str(RESERVATIONS[0])
+            if "string" in kinds and "integer" not in kinds
+            else RESERVATIONS[0]
+        )
     if name == "query":
         return str(RESERVATIONS[0])
     return _date(name) if "string" in kinds else None
 
 
 def arguments_for(input_schema: dict[str, Any]) -> dict[str, Any]:
-    """Arguments for every required parameter and every optional one that narrows to fake records."""
+    """Arguments for every required parameter and each optional one that narrows to fake records."""
     required = set(input_schema.get("required", []))
     chosen: dict[str, Any] = {}
     for name, schema in input_schema.get("properties", {}).items():

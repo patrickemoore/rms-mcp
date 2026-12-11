@@ -1,4 +1,4 @@
-"""Sign in to ``rms-mcp --remote`` the way Claude or ChatGPT does, through the fake OIDC provider."""
+"""Sign in to ``rms-mcp --remote`` like Claude or ChatGPT does, through the fake OIDC provider."""
 
 import base64
 import hashlib
@@ -9,7 +9,9 @@ from urllib.parse import parse_qs, urlsplit
 import httpx2
 
 VERIFIER = "v" * 64
-CHALLENGE = base64.urlsafe_b64encode(hashlib.sha256(VERIFIER.encode()).digest()).rstrip(b"=").decode()
+CHALLENGE = (
+    base64.urlsafe_b64encode(hashlib.sha256(VERIFIER.encode()).digest()).rstrip(b"=").decode()
+)
 REDIRECT = "https://client.example/callback"
 
 
@@ -28,7 +30,12 @@ def sign_in(http: httpx2.Client, public: str) -> dict[str, str]:
     """Register, authorize, pass through the provider and back; return the query sent to the app."""
     body = {"redirect_uris": [REDIRECT], "token_endpoint_auth_method": "none", "client_name": "e2e"}
     client_id = http.post(f"{public}/register", json=body).json()["client_id"]
-    query = {"response_type": "code", "client_id": client_id, "redirect_uri": REDIRECT, "state": "s1"}
+    query = {
+        "response_type": "code",
+        "client_id": client_id,
+        "redirect_uri": REDIRECT,
+        "state": "s1",
+    }
     query |= {"code_challenge": CHALLENGE, "code_challenge_method": "S256"}
     at_provider = _hop(http, str(httpx2.URL(f"{public}/authorize", params=query)))
     back_to_app = _hop(http, _hop(http, at_provider))
@@ -46,10 +53,20 @@ def tokens(http: httpx2.Client, public: str, granted: dict[str, str]) -> dict[st
     return result
 
 
-def call_tool(http: httpx2.Client, public: str, token: str, name: str, args: dict[str, Any]) -> httpx2.Response:
+def call_tool(
+    http: httpx2.Client, public: str, token: str, name: str, args: dict[str, Any]
+) -> httpx2.Response:
     """One tools/call over streamable HTTP with a bearer token."""
-    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}
-    headers = {"Accept": "application/json, text/event-stream", "MCP-Protocol-Version": "2025-06-18"}
+    body = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": name, "arguments": args},
+    }
+    headers = {
+        "Accept": "application/json, text/event-stream",
+        "MCP-Protocol-Version": "2025-06-18",
+    }
     auth = {"Authorization": f"Bearer {token}"} if token else {}
     return http.post(f"{public}/mcp", json=body, headers=headers | auth)
 

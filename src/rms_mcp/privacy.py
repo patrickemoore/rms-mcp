@@ -13,18 +13,37 @@ Record = Mapping[str, Any]
 
 RESERVATION = (
     "id", "propertyId", "status", "reservationType", "arrivalDate", "departureDate", "createdDate",
-    "cancelledDate", "areaId", "areaName", "categoryId", "categoryName", "rateTypeId", "rateTypeName",
-    "paymentModeId", "bookingSourceId", "bookingSourceName", "marketSegmentId", "subMarketSegmentId",
-    "groupReservationId", "accountId", "adults", "children", "infants", "longTerm",
+    "cancelledDate", "areaId", "areaName", "categoryId", "categoryName", "rateTypeId",
+    "rateTypeName", "paymentModeId", "bookingSourceId", "bookingSourceName", "marketSegmentId",
+    "subMarketSegmentId", "groupReservationId", "accountId", "adults", "children", "infants",
+    "longTerm",
 )  # fmt: skip
 GUEST_NAME = ("guestGiven", "guestSurname")
 BALANCES = (
     "arBalance", "accommodationBalance", "electricityBalance", "gasBalance", "waterBalance",
     "phoneBalance", "internetBalance", "extrasBalance",
 )  # fmt: skip
-ACCOUNT = ("reservationId", "accountId", "currencyCode", "deposit", "totalRate", "tax", "discountAmount", *BALANCES)
+ACCOUNT = (
+    "reservationId",
+    "accountId",
+    "currencyCode",
+    "deposit",
+    "totalRate",
+    "tax",
+    "discountAmount",
+    *BALANCES,
+)
 PROPERTY = ("id", "name", "code", "inactive", "timeZone", "timeZoneId", "accountingDate")
-AREA = ("id", "name", "propertyId", "categoryId", "inactive", "cleanStatus", "maxOccupants", "interconnecting")
+AREA = (
+    "id",
+    "name",
+    "propertyId",
+    "categoryId",
+    "inactive",
+    "cleanStatus",
+    "maxOccupants",
+    "interconnecting",
+)
 CATEGORY = (
     "id", "name", "code", "propertyId", "inactive", "categoryClass", "numberOfAreas",
     "maxOccupantsPerCategory", "numberOfBedrooms",
@@ -32,7 +51,9 @@ CATEGORY = (
 PAYMENT_MODE = ("id", "code", "description", "inactive")
 LOOKUP = ("id", "name", "code", "inactive", "groupingId")
 NO_DATE = ("1900-01-01", "0001-01-01")  # RMS placeholders for "never", e.g. a cancelledDate
-DATE_FIELDS = frozenset({"arrivalDate", "departureDate", "createdDate", "cancelledDate", "accountingDate"})
+DATE_FIELDS = frozenset(
+    {"arrivalDate", "departureDate", "createdDate", "cancelledDate", "accountingDate"}
+)
 
 
 def pick(record: Record, fields: Iterable[str]) -> dict[str, Any]:

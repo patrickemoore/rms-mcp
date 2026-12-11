@@ -19,21 +19,32 @@ def test_prints_version(capsys: pytest.CaptureFixture[str]) -> None:
     assert capsys.readouterr().out.startswith("rms-mcp ")
 
 
-@pytest.mark.parametrize(("argv", "expected"), [([], ()), (["--http", "--port", "9"], ("streamable-http",))])
-def test_runs_chosen_transport(monkeypatch: pytest.MonkeyPatch, argv: list[str], expected: tuple[str]) -> None:
+@pytest.mark.parametrize(
+    ("argv", "expected"), [([], ()), (["--http", "--port", "9"], ("streamable-http",))]
+)
+def test_runs_chosen_transport(
+    monkeypatch: pytest.MonkeyPatch, argv: list[str], expected: tuple[str]
+) -> None:
     server = MagicMock()
     monkeypatch.setattr(cli, "_server", lambda **_: server)
     cli.main(argv)
     assert server.run.call_args.args == expected
 
 
-def test_warns_when_exposed(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_warns_when_exposed(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.setattr(cli, "_server", MagicMock)
     cli.main(["--http", "--host", "0.0.0.0"])  # noqa: S104
     assert "no authentication" in capsys.readouterr().err
 
 
-ENV = {"RMS_CLIENT_ID": "1", "RMS_CLIENT_PASSWORD": "c", "RMS_AGENT_ID": "2", "RMS_AGENT_PASSWORD": "a"}
+ENV = {
+    "RMS_CLIENT_ID": "1",
+    "RMS_CLIENT_PASSWORD": "c",
+    "RMS_AGENT_ID": "2",
+    "RMS_AGENT_PASSWORD": "a",
+}
 
 
 def test_missing_credentials_exit_with_message(monkeypatch: pytest.MonkeyPatch) -> None:

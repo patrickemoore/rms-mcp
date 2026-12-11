@@ -1,6 +1,7 @@
 """Call every tool once against a real RMS account and print a pass/fail table.
 
-Usage: set RMS_CLIENT_ID, RMS_CLIENT_PASSWORD, RMS_AGENT_ID and RMS_AGENT_PASSWORD (see docs/setup.md),
+Usage: set RMS_CLIENT_ID, RMS_CLIENT_PASSWORD, RMS_AGENT_ID and RMS_AGENT_PASSWORD
+(see docs/setup.md),
 then run ``uv run python scripts/verify_live.py``.
 
 Read-only, like the server. The table shows only the status, the shape of each answer and a
@@ -42,7 +43,9 @@ async def run(client: Client, tool: str, args: dict[str, Any]) -> tuple[Row, Any
     text = getattr(result.content[0], "text", "") if result.content else ""
     if result.is_error:
         return (tool, False, text[:160], "-"), None
-    answer = result.structured_content if result.structured_content is not None else json.loads(text)
+    answer = (
+        result.structured_content if result.structured_content is not None else json.loads(text)
+    )
     return (tool, True, shape(answer), privacy(json.dumps(answer))), answer
 
 
@@ -75,7 +78,9 @@ def main() -> int:
     rows = asyncio.run(verify(day))
     print("| Tool | Result | Answer | Privacy |\n| --- | --- | --- | --- |")
     for tool, passed, detail, scan in rows:
-        print(f"| `{tool}` | {'pass' if passed else 'FAIL'} | {detail.replace('|', '/')} | {scan} |")
+        print(
+            f"| `{tool}` | {'pass' if passed else 'FAIL'} | {detail.replace('|', '/')} | {scan} |"
+        )
     return int(any(not passed or scan.startswith("LEAK") for _, passed, _, scan in rows))
 
 

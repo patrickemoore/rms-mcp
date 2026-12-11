@@ -18,11 +18,17 @@ WINDOWS: dict[str, tuple[str, str]] = {
 NOT_STAYING = frozenset({"cancelled", "noshow"})
 Statuses = Annotated[
     list[str] | None,
-    Field(description="Only these statuses, e.g. ['Arrived','Confirmed']. Case and spaces are ignored."),
+    Field(
+        description=(
+            "Only these statuses, e.g. ['Arrived','Confirmed']. Case and spaces are ignored."
+        )
+    ),
 ]
 
 
-def window(field: DateField, from_date: date, to_date: date, property_ids: list[int] | None) -> dict[str, Any]:
+def window(
+    field: DateField, from_date: date, to_date: date, property_ids: list[int] | None
+) -> dict[str, Any]:
     """Build a search body for one date window, whole days in property local time."""
     start, end = WINDOWS[field]
     return {start: f"{from_date}T00:00:00", end: f"{to_date}T23:59:59", **_props(property_ids)}
@@ -61,7 +67,7 @@ def staying(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def stay(row: dict[str, Any]) -> tuple[date, date] | None:
-    """Return the ``[arrival, departure)`` nights of a reservation, or None if the dates are unusable."""
+    """Return the ``[arrival, departure)`` nights of a stay, or None if dates are unusable."""
     try:
         start = date.fromisoformat(str(row.get("arrivalDate"))[:10])
         end = date.fromisoformat(str(row.get("departureDate"))[:10])

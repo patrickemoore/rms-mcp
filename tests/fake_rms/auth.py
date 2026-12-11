@@ -16,7 +16,7 @@ STAMP = "%Y-%m-%d %H:%M:%S"
 
 @dataclass
 class FakeState:
-    """What a test can inspect or steer: issued tokens, call counts, refused writes, queued failures."""
+    """What a test can inspect or steer: tokens, call counts, refused writes, queued failures."""
 
     token_lifetime: timedelta = timedelta(hours=24)
     tokens: dict[str, datetime] = field(default_factory=dict)
@@ -42,7 +42,10 @@ def _credentials_ok(body: Any) -> bool:
         return False
     pairs = ((body.get("agentId"), AGENT_ID), (body.get("clientId"), CLIENT_ID))
     ids_ok = all(str(given) == str(wanted) for given, wanted in pairs)
-    passwords = (body.get("agentPassword"), body.get("clientPassword")) == (AGENT_PASSWORD, CLIENT_PASSWORD)
+    passwords = (body.get("agentPassword"), body.get("clientPassword")) == (
+        AGENT_PASSWORD,
+        CLIENT_PASSWORD,
+    )
     return ids_ok and passwords and _module_ok(body.get("moduleType"))
 
 
@@ -51,7 +54,9 @@ async def auth_token(request: Request) -> Response:
     state: FakeState = request.app.state.fake
     state.auth_calls += 1
     if not _credentials_ok(await request.json()):
-        return JSONResponse({"Message": "Authorization has been denied for this request."}, status_code=401)
+        return JSONResponse(
+            {"Message": "Authorization has been denied for this request."}, status_code=401
+        )
     token = f"fake-rms-{secrets.token_hex(8)}"
     expiry = datetime.now(UTC) + state.token_lifetime
     state.tokens[token] = expiry

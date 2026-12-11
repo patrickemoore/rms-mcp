@@ -33,9 +33,13 @@ variable "deploy_service" {
 }
 
 variable "image" {
-  description = "Image path under ghcr.io, pulled through Artifact Registry."
+  description = "Image under ghcr.io by digest (patrickemoore/rms-mcp@sha256:...). The remote repo caches a tag forever, so a tag would never update."
   type        = string
-  default     = "patrickemoore/rms-mcp:latest"
+  default     = ""
+  validation {
+    condition     = var.image == "" || can(regex("^[a-z0-9._/-]+@sha256:[0-9a-f]{64}$", var.image))
+    error_message = "Give the image by digest: patrickemoore/rms-mcp@sha256:<64 hex>."
+  }
 }
 
 variable "rms_client_id" {

@@ -60,4 +60,6 @@ def issue(sealer: Sealer, grant: UserCode | UserRefresh, scopes: list[str]) -> O
     who |= {"email": grant.email, "subject": grant.subject}
     access = sealer.seal("access", {**who, "expires_at": int(time.time()) + access_ttl}, access_ttl)
     refresh = sealer.seal("refresh", {**who, "session_ends": grant.session_ends}, max(1, left))
-    return OAuthToken(access_token=access, expires_in=access_ttl, scope=" ".join(scopes), refresh_token=refresh)
+    return OAuthToken(
+        access_token=access, expires_in=access_ttl, scope=" ".join(scopes), refresh_token=refresh
+    )

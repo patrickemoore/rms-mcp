@@ -13,7 +13,9 @@ WEEK = {"propertyIds": [1], "arriveFrom": "2026-03-01T00:00:00", "arriveTo": "20
 
 async def _search(body: dict[str, Any], **params: Any) -> list[dict[str, Any]]:
     async with fake_http() as http:
-        reply = await http.post("/reservations/search", json=body, params={"modelType": "full", **params})
+        reply = await http.post(
+            "/reservations/search", json=body, params={"modelType": "full", **params}
+        )
     assert reply.status_code == 200, reply.text
     rows: list[dict[str, Any]] = reply.json()
     return rows
@@ -35,7 +37,14 @@ async def test_status_filter_is_ignored_like_live() -> None:
         ({"departFrom": "2026-03-02T00:00:00", "departTo": "2026-03-02T23:59:59"}, [1008]),
         ({"cancelledFrom": "2026-02-01T00:00:00", "cancelledTo": "2026-02-28T23:59:59"}, [1004]),
         ({"groupReservationIds": [500]}, [1007]),
-        ({"createdFrom": "2026-02-01T00:00:00", "createdTo": "2026-02-01T23:59:59", "propertyIds": [1]}, None),
+        (
+            {
+                "createdFrom": "2026-02-01T00:00:00",
+                "createdTo": "2026-02-01T23:59:59",
+                "propertyIds": [1],
+            },
+            None,
+        ),
     ],
 )
 async def test_other_windows(body: dict[str, Any], ids: list[int] | None) -> None:
@@ -48,7 +57,9 @@ async def test_other_windows(body: dict[str, Any], ids: list[int] | None) -> Non
 
 async def test_empty_body_is_400() -> None:
     async with fake_http() as http:
-        assert (await http.post("/reservations/search", json={"propertyIds": []})).status_code == 400
+        assert (
+            await http.post("/reservations/search", json={"propertyIds": []})
+        ).status_code == 400
         assert (await http.post("/reservations/search", json=[1])).status_code == 400
 
 
@@ -58,7 +69,9 @@ async def test_search_pages_and_caps() -> None:
     assert len(await _search(april, limit=500, offset=500)) == 120
     assert len(await _search(april)) == 100
     async with fake_http() as http:
-        assert (await http.post("/reservations/search", json=april, params={"limit": 5001})).status_code == 400
+        assert (
+            await http.post("/reservations/search", json=april, params={"limit": 5001})
+        ).status_code == 400
 
 
 async def test_model_types_trim_fields() -> None:

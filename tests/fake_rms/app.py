@@ -1,4 +1,4 @@
-"""Starlette app that answers like an RMS regional REST host (e.g. restapi12) for the paths we use."""
+"""Starlette app that answers like an RMS regional REST host (e.g. restapi12) for our paths."""
 
 from datetime import timedelta
 
@@ -10,7 +10,9 @@ from starlette.routing import Route
 from tests.fake_rms import auth, routes
 from tests.fake_rms.auth import FakeState
 
-GET_LOOKUPS = frozenset({"properties", "areas", "categories", "paymentModes", "marketSegments", "bookingSources"})
+GET_LOOKUPS = frozenset(
+    {"properties", "areas", "categories", "paymentModes", "marketSegments", "bookingSources"}
+)
 
 
 def _is_read(method: str, path: str) -> bool:

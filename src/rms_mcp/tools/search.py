@@ -10,7 +10,11 @@ from rms_mcp.privacy import AREA, CATEGORY, PROPERTY, account_view, many, reserv
 from rms_mcp.tools.common import Ctx, get_json, per_property, rms
 from rms_mcp.tools.query import guest_names
 
-LISTS = {"property": ("properties", PROPERTY), "category": ("categories", CATEGORY), "area": ("areas", AREA)}
+LISTS = {
+    "property": ("properties", PROPERTY),
+    "category": ("categories", CATEGORY),
+    "area": ("areas", AREA),
+}
 
 
 async def search(ctx: Ctx, query: Annotated[str, Field(min_length=1)]) -> dict[str, Any]:
@@ -19,7 +23,9 @@ async def search(ctx: Ctx, query: Annotated[str, Field(min_length=1)]) -> dict[s
     Returns ids such as ``area:12`` or ``reservation:345`` that ``fetch`` accepts.
     """
     needle = query.strip().casefold()
-    results = [_hit(ctx, "reservation", int(needle), f"Reservation {needle}")] if needle.isdigit() else []
+    results = (
+        [_hit(ctx, "reservation", int(needle), f"Reservation {needle}")] if needle.isdigit() else []
+    )
     for kind, (path, fields) in LISTS.items():
         rows = (
             await get_json(ctx, path, {"modelType": "basic"})
@@ -40,7 +46,10 @@ def _url(ctx: Ctx, kind: str, rid: int) -> str:
     return f"{rms(ctx).settings.base_url or 'rms'}/{path}/{rid}"
 
 
-async def fetch(ctx: Ctx, id: Annotated[str, Field(description="An id from search")]) -> dict[str, Any]:  # noqa: A002
+async def fetch(
+    ctx: Ctx,
+    id: Annotated[str, Field(description="An id from search")],  # noqa: A002
+) -> dict[str, Any]:
     """Return the record for an id from ``search``; a reservation includes its balances."""
     kind, _, raw = id.partition(":")
     if kind not in {*LISTS, "reservation"} or not raw.isdigit():
@@ -49,7 +58,13 @@ async def fetch(ctx: Ctx, id: Annotated[str, Field(description="An id from searc
     record = await _record(ctx, kind, int(raw))
     title = str(record.get("name") or id)
     text = json.dumps(record, separators=(",", ":"))
-    return {"id": id, "title": title, "text": text, "url": _url(ctx, kind, int(raw)), "metadata": {"kind": kind}}
+    return {
+        "id": id,
+        "title": title,
+        "text": text,
+        "url": _url(ctx, kind, int(raw)),
+        "metadata": {"kind": kind},
+    }
 
 
 async def _record(ctx: Ctx, kind: str, rid: int) -> dict[str, Any]:

@@ -12,7 +12,14 @@ from mcp import Client
 from rms_mcp.config import Settings
 from rms_mcp.rms import RmsClient
 from rms_mcp.server import build_server
-from tests.fake_rms import AGENT_ID, AGENT_PASSWORD, CLIENT_ID, CLIENT_PASSWORD, FakeState, create_app
+from tests.fake_rms import (
+    AGENT_ID,
+    AGENT_PASSWORD,
+    CLIENT_ID,
+    CLIENT_PASSWORD,
+    FakeState,
+    create_app,
+)
 
 
 @dataclass

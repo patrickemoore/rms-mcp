@@ -29,6 +29,12 @@ resource "google_cloud_run_v2_service" "this" {
   location            = var.region
   ingress             = "INGRESS_TRAFFIC_ALL"
   deletion_protection = false
+  lifecycle {
+    precondition {
+      condition     = var.image != ""
+      error_message = "Set image to a digest before deploy_service = true."
+    }
+  }
   template {
     service_account                  = google_service_account.run.email
     max_instance_request_concurrency = 40

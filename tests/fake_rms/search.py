@@ -40,7 +40,9 @@ Check = tuple[str, str, Any]
 
 
 def _checks(body: dict[str, Any]) -> list[Check]:
-    checks: list[Check] = [("in", field, set(body[key])) for key, field in ID_LISTS.items() if body.get(key)]
+    checks: list[Check] = [
+        ("in", field, set(body[key])) for key, field in ID_LISTS.items() if body.get(key)
+    ]
     for prefix, field in WINDOWS.items():
         if start := body.get(f"{prefix}From"):
             checks.append((">=", field, _stamp(start)))

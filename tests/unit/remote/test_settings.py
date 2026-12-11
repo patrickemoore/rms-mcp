@@ -19,7 +19,11 @@ ENV = {
 
 def test_loads_and_normalises() -> None:
     s = load_remote_settings(ENV | {"ALLOWED_DOMAINS": "@Staff.Test"})
-    assert (s.public_url, s.issuer, s.callback_url) == ("https://mcp.test", "https://idp.test", s.callback_url)
+    assert (s.public_url, s.issuer, s.callback_url) == (
+        "https://mcp.test",
+        "https://idp.test",
+        s.callback_url,
+    )
     assert s.callback_url == "https://mcp.test/oauth/callback"
     assert s.allowed_emails == {"ann@example.com"}
     assert s.allowed_domains == {"staff.test"}
@@ -35,9 +39,17 @@ def test_allows_by_address_or_domain_only() -> None:
 
 
 def test_optional_values() -> None:
-    extra = {"OIDC_SCOPES": "openid email profile", "OIDC_REQUIRE_VERIFIED_EMAIL": "FALSE", "SESSION_DAYS": "30"}
+    extra = {
+        "OIDC_SCOPES": "openid email profile",
+        "OIDC_REQUIRE_VERIFIED_EMAIL": "FALSE",
+        "SESSION_DAYS": "30",
+    }
     s = load_remote_settings(ENV | extra)
-    assert (s.scopes, s.require_verified_email, s.session_days) == ("openid email profile", False, 30)
+    assert (s.scopes, s.require_verified_email, s.session_days) == (
+        "openid email profile",
+        False,
+        30,
+    )
 
 
 def test_secrets_are_not_in_repr() -> None:
@@ -50,7 +62,7 @@ def test_missing_values_are_named() -> None:
 
 
 def test_empty_allowlist_is_refused() -> None:
-    with pytest.raises(RemoteConfigError, match="nobody could sign in"):
+    with pytest.raises(RemoteConfigError, match="ALLOWED_EMAILS or ALLOWED_DOMAINS"):
         load_remote_settings(ENV | {"ALLOWED_EMAILS": " , "})
 
 

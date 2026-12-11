@@ -13,7 +13,9 @@ def check_read_only(method: str, path: str) -> None:
     clean = path.split("?", 1)[0].strip("/")
     if ".." in clean.split("/"):
         raise ReadOnlyError(method, path)
-    allowed = method == "GET" or (method == "POST" and (clean.endswith("/search") or clean == AUTH_PATH))
+    allowed = method == "GET" or (
+        method == "POST" and (clean.endswith("/search") or clean == AUTH_PATH)
+    )
     if not allowed:
         raise ReadOnlyError(method, path)
 

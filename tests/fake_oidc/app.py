@@ -1,4 +1,4 @@
-"""Discovery, an authorize endpoint that signs in whoever ``/_fake/next`` names, and a PKCE token endpoint."""
+"""Discovery, an authorize endpoint for whoever ``/_fake/next`` names, a PKCE token endpoint."""
 
 import base64
 import hashlib
@@ -39,7 +39,11 @@ async def authorize(request: Request) -> Response:
     if query.get("client_id") != CLIENT_ID or query.get("code_challenge_method") != "S256":
         return JSONResponse({"error": "invalid_request"}, status_code=400)
     code = secrets.token_urlsafe(16)
-    request.app.state.codes[code] = (query["code_challenge"], query.get("nonce", ""), dict(request.app.state.next))
+    request.app.state.codes[code] = (
+        query["code_challenge"],
+        query.get("nonce", ""),
+        dict(request.app.state.next),
+    )
     back = urlencode({"code": code, "state": query.get("state", "")})
     return RedirectResponse(f"{query['redirect_uri']}?{back}", status_code=302)
 
@@ -50,7 +54,9 @@ def _jwt(claims: dict[str, Any]) -> str:
 
 
 def _digest(verifier: str) -> str:
-    return base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    return (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    )
 
 
 async def token(request: Request) -> Response:
@@ -62,9 +68,16 @@ async def token(request: Request) -> Response:
         return JSONResponse({"error": "invalid_grant"}, status_code=400)
     _, nonce, extra = found
     email = extra.get("email", "")
-    claims = {"iss": _issuer(request), "aud": CLIENT_ID, "sub": f"sub-{email}", "email_verified": True}
+    claims = {
+        "iss": _issuer(request),
+        "aud": CLIENT_ID,
+        "sub": f"sub-{email}",
+        "email_verified": True,
+    }
     claims |= {"exp": time.time() + 300, "nonce": nonce} | extra
-    return JSONResponse({"access_token": "upstream", "token_type": "Bearer", "id_token": _jwt(claims)})
+    return JSONResponse(
+        {"access_token": "upstream", "token_type": "Bearer", "id_token": _jwt(claims)}
+    )
 
 
 def create_app() -> Starlette:
