@@ -6,7 +6,8 @@ Costs are in [cost.md](cost.md).
 
 It passes `tofu validate`, tflint and plan-only `tofu test` runs with mocked providers, but has
 **not yet been applied to a real Google Cloud project**. It pulls the image the release publishes
-to GHCR.
+to GHCR, by digest: Artifact Registry's remote repository caches a tag forever, so a re-pushed tag
+would never reach Cloud Run.
 
 ## What it creates
 
@@ -37,7 +38,8 @@ step 5. Settings such as RMS ids and the OIDC client are only needed from step 6
 4. `tofu init && tofu apply`. This creates the empty secrets, the kill switch and the registry.
 5. `../scripts/put-secrets.sh YOUR_PROJECT_ID`. It asks for the RMS client password, RMS agent
    password and OIDC client secret without echoing them, and generates the sealing key.
-6. Set `deploy_service = true`, run `tofu apply` again, register the `oidc_redirect_uri` output on
+6. Set `image` to the release's digest (`patrickemoore/rms-mcp@sha256:...`, shown on the GHCR
+   package page) and `deploy_service = true`, run `tofu apply` again, register the `oidc_redirect_uri` output on
    your OIDC application, and add the `mcp_url` output as a custom connector in Claude or ChatGPT.
 
 To change a credential later, run `scripts/put-secrets.sh YOUR_PROJECT_ID rms-agent-password`
